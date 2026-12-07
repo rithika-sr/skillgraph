@@ -1,0 +1,57 @@
+# SkillGraph — Phase 1: hand-written RDF data in Turtle
+#
+# Every statement here is a TRIPLE:   subject  predicate  object .
+#   ;  = "same subject, next predicate"
+#   ,  = "same subject and predicate, next object"
+#   a  = shorthand for rdf:type ("is a")
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# ---------- People ----------
+
+sg:Ada a sg:Person ;
+    rdfs:label "Ada" ;
+    sg:hasSkill sg:Python , sg:SQL ;
+    sg:hasRole sg:DataEngineer .
+
+# ---------- Skills ----------
+
+sg:Python a sg:Skill ;
+    rdfs:label "Python" .
+
+sg:SQL a sg:Skill ;
+    rdfs:label "SQL" .
+
+sg:RDF a sg:Skill ;
+    rdfs:label "RDF" .
+
+sg:SPARQL a sg:Skill ;
+    rdfs:label "SPARQL" ;
+    sg:requires sg:RDF .          # you should learn RDF before SPARQL
+
+# ---------- Roles ----------
+
+sg:DataEngineer a sg:Role ;
+    rdfs:label "Data Engineer" ;
+    sg:requiresSkill sg:Python , sg:SQL .
+
+# ====================================================================
+# Written by me (Phase 1 exercise)
+# ====================================================================
+
+# Ben: a person (5 triples)
+sg:Ben a sg:Person ;
+    rdfs:label "Ben" ;
+    sg:hasSkill sg:RDF , sg:Python ;
+    sg:hasRole sg:KnowledgeEngineer .
+
+# Knowledge Engineer: a role (4 triples)
+sg:KnowledgeEngineer a sg:Role ;
+    rdfs:label "Knowledge Engineer" ;
+    sg:requiresSkill sg:RDF , sg:SPARQL .
+
+# Intro to SPARQL: a course (3 triples)
+sg:IntroToSPARQL a sg:Course ;
+    rdfs:label "Intro to SPARQL" ;
+    sg:teaches sg:SPARQL .
