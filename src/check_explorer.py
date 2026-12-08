@@ -76,7 +76,7 @@ def main():
 
         page.goto(base + "#gap=Ben,AIEngineer")
         page.wait_for_function("window.skillgraph && window.skillgraph.ready", timeout=60000)
-        page.wait_for_timeout(800)
+        settle(page)
 
         # 1. graph renders
         meta = page.evaluate("fetch('data/graph.json').then(r => r.json()).then(g => g.meta)")
@@ -102,7 +102,13 @@ def main():
         # the UI path: change the selects and check the panel and highlight update
         page.select_option("#gap-person", "Chloe")
         page.select_option("#gap-role", "DataScientist")
-        page.wait_for_timeout(700)
+        settle(page)
+        overlaps = page.evaluate("""() => { const ns = skillgraph.cy.nodes(':visible'), bad = [];
+            ns.forEach((a, i) => ns.slice(i + 1).forEach(b => {
+              const p = a.position(), q = b.position();
+              if (Math.abs(p.x - q.x) < 40 && Math.abs(p.y - q.y) < 40) bad.push(a.id() + '/' + b.id()); }));
+            return bad; }""")
+        check(not overlaps, "gap view has no overlapping nodes after quick successive changes" + (f": {overlaps}" if overlaps else ""))
         panel = page.inner_text("#gap-result")
         highlighted = page.evaluate("skillgraph.cy.nodes('.gap-missing, .gap-prereq').length")
         check("Chloe" in panel and "learning path" in panel.lower() and highlighted > 0,
@@ -111,7 +117,7 @@ def main():
         if args.media:
             page.select_option("#gap-person", "Ben")
             page.select_option("#gap-role", "AIEngineer")
-            page.wait_for_timeout(900)
+            settle(page)
             page.screenshot(path=str(DOCS / "explorer.png"))
             print("saved docs/explorer.png")
 
@@ -161,6 +167,12 @@ def main():
     print("all checks passed")
 
 
+def settle(page):
+    """Wait until the graph's layout animation has finished, then a moment for the final paint."""
+    page.wait_for_function("window.skillgraph && window.skillgraph.settled", timeout=15000)
+    page.wait_for_timeout(150)
+
+
 def record_gif(page, output):
     """A short GIF: three gap analyses, then a click into a node's details."""
     from PIL import Image
@@ -173,13 +185,12 @@ def record_gif(page, output):
         frames.append(Image.open(io.BytesIO(png)).convert("RGB").resize((1120, 665), Image.LANCZOS))
         durations.append(ms)
 
-    page.click("#clear"); page.wait_for_timeout(600); grab(1200)
+    page.click("#clear"); settle(page); grab(1200)
     for person, role in [("Ben", "AIEngineer"), ("Chloe", "DataScientist"), ("Dev", "MLOpsEngineer")]:
         page.select_option("#gap-person", person)
-        page.wait_for_timeout(150); grab(250)
-        page.select_option("#gap-role", role)
-        page.wait_for_timeout(250); grab(250)
-        page.wait_for_timeout(450); grab(2200)
+        settle(page); page.select_option("#gap-role", role)
+        page.wait_for_timeout(280); grab(220)   # one frame mid-animation
+        settle(page); grab(2400)
     page.click("ol.path .skill-name >> nth=0"); page.wait_for_timeout(600); grab(2200)
 
     palette = frames[0].quantize(colors=128, method=Image.MEDIANCUT)

@@ -369,7 +369,7 @@ const css = (name) => getComputedStyle(document.documentElement).getPropertyValu
 const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 let graph, cy, byId, classById;
-const state = { selected: null, showInferred: false, hidden: new Set(), gap: null };
+const state = { selected: null, showInferred: false, hidden: new Set(), gap: null, layout: null, settled: false };
 
 // ---------------------------------------------------------------------
 // Load data
@@ -761,6 +761,17 @@ function gapPositions(result) {
   return pos;
 }
 
+function animateTo(nodes, positions, padding) {
+  // Stop any layout or animation still running, so quick successive changes can't fight over node positions.
+  if (state.layout) state.layout.stop();
+  cy.stop(true, false);
+  cy.nodes().stop(true, false);
+  state.settled = false;
+  state.layout = nodes.layout({ name: "preset", positions: (n) => positions[n.id()], animate: true, animationDuration: 550, fit: true, padding });
+  state.layout.one("layoutstop", () => { state.settled = true; });
+  state.layout.run();
+}
+
 function highlightGap(result) {
   const step = new Map(result.path.map((p, i) => [p.skill, i + 1]));
   const pathSkills = new Set(result.path.map((p) => p.skill));
@@ -791,8 +802,7 @@ function highlightGap(result) {
     });
     cy.elements().not(keep).addClass("gap-off");
   });
-  const pos = gapPositions(result);
-  keep.nodes().layout({ name: "preset", positions: (n) => pos[n.id()], animate: true, animationDuration: 550, fit: true, padding: 40 }).run();
+  animateTo(keep.nodes(), gapPositions(result), 40);
 }
 
 function runGap() {
@@ -811,7 +821,7 @@ function clearGap() {
     cy.elements().removeClass("faded focus show-label gap-off gap-person gap-role gap-has gap-missing gap-prereq gap-course gap-edge gap-prereq-edge");
     cy.nodes().forEach((n) => n.removeData("step"));
   });
-  cy.nodes().layout({ name: "preset", positions: (n) => state.home[n.id()], animate: true, animationDuration: 550, fit: true, padding: 24 }).run();
+  animateTo(cy.nodes(), state.home, 24);
   $("#gap-result").innerHTML = `<p class="muted">Pick a person and a role to see the gap.</p>`;
   history.replaceState(null, "", location.pathname);
 }
@@ -1032,7 +1042,7 @@ async function main() {
   loadExamples();
   await initGraph();
   runGap();
-  window.skillgraph = { analyseGap, runQuery, getStore, get cy() { return cy; }, ready: true };   // for tests
+  window.skillgraph = { analyseGap, runQuery, getStore, get cy() { return cy; }, get settled() { return state.settled; }, ready: true };   // for tests
 }
 
 main();
