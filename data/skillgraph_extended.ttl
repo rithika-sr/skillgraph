@@ -1,0 +1,349 @@
+# SkillGraph — extended dataset for the SkillGraph Explorer (Phase 7)
+#
+# Load this TOGETHER with data/skillgraph.ttl and the ontology. That file stays
+# the small teaching graph used in notebooks 02–05; this one adds the roles,
+# skills, courses and people behind the interactive Explorer.
+#
+# Modelling conventions:
+#   - Skills are typed with their MOST SPECIFIC class only (e.g. PyTorch is a
+#     sg:DeepLearningSkill); the reasoner infers MachineLearningSkill and Skill.
+#   - sg:prerequisiteOf is written only between direct neighbours in a learning
+#     chain; transitivity fills in the rest.
+#   - skos:exactMatch / skos:closeMatch link to ESCO, the European Commission's
+#     classification of skills. Every ESCO URI was looked up in the ESCO API.
+#     exactMatch is used only where ESCO's concept means the same thing.
+#   - People are fictional.
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix esco: <http://data.europa.eu/esco/skill/> .
+
+# =====================================================================
+# Skills (core-file skills Python, SQL, RDF, SPARQL get comments here)
+# =====================================================================
+
+# ---- Programming ----
+sg:Python rdfs:comment "General-purpose language used across data, ML and AI work." ;
+    skos:exactMatch esco:ccd0a1d9-afda-43d9-b901-96344886e14d .
+sg:R a sg:ProgrammingSkill ; rdfs:label "R" ;
+    rdfs:comment "Language for statistical computing and graphics." ;
+    skos:exactMatch esco:51586df8-1c46-4b47-8583-773cb63bf00b .
+sg:Scala a sg:ProgrammingSkill ; rdfs:label "Scala" ;
+    rdfs:comment "JVM language common in big-data engineering, especially with Spark." .
+sg:ShellScripting a sg:ProgrammingSkill ; rdfs:label "Shell scripting" ;
+    rdfs:comment "Automating tasks on the command line with Bash and Unix tools." .
+sg:Git a sg:ProgrammingSkill ; rdfs:label "Git" ;
+    rdfs:comment "Version control for code, notebooks and configuration." .
+sg:Pandas a sg:ProgrammingSkill ; rdfs:label "pandas" ;
+    rdfs:comment "Python library for loading, cleaning and reshaping tabular data." .
+
+# ---- Query ----
+sg:SQL rdfs:comment "The standard language for querying relational databases." ;
+    skos:exactMatch esco:598de5b0-5b58-4ea7-8058-a4bc4d18c742 .
+sg:SPARQL rdfs:comment "The W3C query language for RDF graphs." ;
+    skos:exactMatch esco:5da8018b-ae85-4cde-ad93-0394369018f3 .
+sg:Cypher a sg:QuerySkill ; rdfs:label "Cypher" ;
+    rdfs:comment "Query language for property graph databases." .
+sg:DAX a sg:QuerySkill ; rdfs:label "DAX" ;
+    rdfs:comment "Formula and query language for Power BI data models." .
+
+# ---- Semantic Web ----
+sg:RDF rdfs:comment "The W3C data model that represents knowledge as subject–predicate–object triples." .
+sg:OWL a sg:SemanticWebSkill ; rdfs:label "OWL" ;
+    rdfs:comment "The Web Ontology Language for defining classes, properties and rules a reasoner can use." .
+sg:SHACL a sg:SemanticWebSkill ; rdfs:label "SHACL" ;
+    rdfs:comment "The W3C language for validating RDF data against shapes." .
+sg:KnowledgeGraphs a sg:SemanticWebSkill ; rdfs:label "Knowledge graphs" ;
+    rdfs:comment "Designing, building and querying knowledge graphs end to end." .
+
+# ---- Machine learning ----
+sg:Statistics a sg:MachineLearningSkill ; rdfs:label "Statistics" ;
+    rdfs:comment "Probability, inference and statistical modelling: the foundation of ML." ;
+    skos:exactMatch esco:7ee4c2ea-b349-4bd2-81a3-ec31475d4833 .
+sg:MachineLearning a sg:MachineLearningSkill ; rdfs:label "Machine learning" ;
+    rdfs:comment "Supervised and unsupervised learning, training and generalisation." ;
+    skos:closeMatch esco:8369c2d6-c100-4cf6-bd83-9668d8678433 .
+sg:ScikitLearn a sg:MachineLearningSkill ; rdfs:label "scikit-learn" ;
+    rdfs:comment "Python library for classical machine learning." .
+sg:FeatureEngineering a sg:MachineLearningSkill ; rdfs:label "Feature engineering" ;
+    rdfs:comment "Turning raw data into informative model inputs." .
+sg:ABTesting a sg:MachineLearningSkill ; rdfs:label "A/B testing" ;
+    rdfs:comment "Designing and analysing controlled experiments." .
+sg:NLP a sg:MachineLearningSkill ; rdfs:label "Natural language processing" ;
+    rdfs:comment "Methods for working with human language: tokenisation, classification, extraction." ;
+    skos:exactMatch esco:fff0e2cd-d0bd-4b02-9daf-158b79d9688a .
+
+# ---- Deep learning (a kind of machine learning) ----
+sg:DeepLearning a sg:DeepLearningSkill ; rdfs:label "Deep learning" ;
+    rdfs:comment "Neural networks, backpropagation and training at scale." .
+sg:PyTorch a sg:DeepLearningSkill ; rdfs:label "PyTorch" ;
+    rdfs:comment "Python framework for building and training neural networks." .
+sg:TensorFlow a sg:DeepLearningSkill ; rdfs:label "TensorFlow" ;
+    rdfs:comment "Framework for building and deploying neural networks." .
+sg:ComputerVision a sg:DeepLearningSkill ; rdfs:label "Computer vision" ;
+    rdfs:comment "Deep learning for images and video." .
+
+# ---- LLM / GenAI (a kind of deep learning) ----
+sg:Transformers a sg:LLMSkill ; rdfs:label "Transformers" ;
+    rdfs:comment "The attention-based architecture behind modern language models." .
+sg:PromptEngineering a sg:LLMSkill ; rdfs:label "Prompt engineering" ;
+    rdfs:comment "Designing instructions and context that get reliable results from LLMs." .
+sg:Embeddings a sg:LLMSkill ; rdfs:label "Embeddings & vector search" ;
+    rdfs:comment "Representing text as vectors and searching by similarity." .
+sg:RAG a sg:LLMSkill ; rdfs:label "Retrieval-augmented generation" ;
+    rdfs:comment "Grounding LLM answers in documents retrieved at query time." .
+sg:FineTuning a sg:LLMSkill ; rdfs:label "LLM fine-tuning" ;
+    rdfs:comment "Adapting a pretrained language model to a task with further training." .
+sg:LLMAgents a sg:LLMSkill ; rdfs:label "LLM agents" ;
+    rdfs:comment "Building LLM systems that plan and call tools in a loop." .
+
+# ---- Data engineering ----
+sg:DataModeling a sg:DataEngineeringSkill ; rdfs:label "Data modeling" ;
+    rdfs:comment "Designing tables, keys and relationships, including dimensional models." .
+sg:DataWarehousing a sg:DataEngineeringSkill ; rdfs:label "Data warehousing" ;
+    rdfs:comment "Building analytical stores optimised for reporting and analysis." .
+sg:ETL a sg:DataEngineeringSkill ; rdfs:label "ETL / ELT pipelines" ;
+    rdfs:comment "Extracting, transforming and loading data between systems." .
+sg:ApacheSpark a sg:DataEngineeringSkill ; rdfs:label "Apache Spark" ;
+    rdfs:comment "Distributed engine for large-scale data processing." .
+sg:ApacheAirflow a sg:DataEngineeringSkill ; rdfs:label "Apache Airflow" ;
+    rdfs:comment "Workflow orchestration for scheduling data pipelines." .
+sg:Kafka a sg:DataEngineeringSkill ; rdfs:label "Apache Kafka" ;
+    rdfs:comment "Distributed event streaming platform." .
+sg:Dbt a sg:DataEngineeringSkill ; rdfs:label "dbt" ;
+    rdfs:comment "SQL-based transformation framework for analytics engineering." .
+sg:NoSQL a sg:DataEngineeringSkill ; rdfs:label "NoSQL databases" ;
+    rdfs:comment "Non-relational stores: document, key-value and wide-column." ;
+    skos:exactMatch esco:76ef6ed3-1658-4a1a-9593-204d799c6d0c .
+sg:Hadoop a sg:DataEngineeringSkill ; rdfs:label "Hadoop" ;
+    rdfs:comment "Open-source framework for distributed storage and MapReduce processing." ;
+    skos:exactMatch esco:e46291c7-52b9-4174-bd59-178884861038 .
+
+# ---- Cloud ----
+sg:CloudComputing a sg:CloudSkill ; rdfs:label "Cloud computing" ;
+    rdfs:comment "Core cloud concepts: compute, storage, networking and managed services." ;
+    skos:closeMatch esco:bd14968e-e409-45af-b362-3495ed7b10e0 .
+sg:AWS a sg:CloudSkill ; rdfs:label "AWS" ;
+    rdfs:comment "Amazon Web Services, a major cloud platform." .
+sg:Docker a sg:CloudSkill ; rdfs:label "Docker" ;
+    rdfs:comment "Packaging applications and their dependencies as containers." .
+sg:Kubernetes a sg:CloudSkill ; rdfs:label "Kubernetes" ;
+    rdfs:comment "Orchestrating containers across a cluster." .
+
+# ---- Visualization ----
+sg:DataVisualization a sg:VisualizationSkill ; rdfs:label "Data visualization" ;
+    rdfs:comment "Choosing and designing charts that communicate clearly." ;
+    skos:closeMatch esco:c3e36d05-8ae8-447f-bb2b-6f9409f85389 .
+sg:Tableau a sg:VisualizationSkill ; rdfs:label "Tableau" ;
+    rdfs:comment "BI tool for interactive dashboards." .
+sg:PowerBI a sg:VisualizationSkill ; rdfs:label "Power BI" ;
+    rdfs:comment "Microsoft BI tool for reports and dashboards." .
+sg:Matplotlib a sg:VisualizationSkill ; rdfs:label "Matplotlib" ;
+    rdfs:comment "Python plotting library." .
+
+# ---- MLOps ----
+sg:DevOps a sg:MLOpsSkill ; rdfs:label "DevOps & CI/CD" ;
+    rdfs:comment "Automated testing, integration and delivery of software." ;
+    skos:exactMatch esco:f0de4973-0a70-4644-8fd4-3a97080476f4 .
+sg:MLflow a sg:MLOpsSkill ; rdfs:label "MLflow" ;
+    rdfs:comment "Tracking experiments and managing the model lifecycle." .
+sg:ModelServing a sg:MLOpsSkill ; rdfs:label "Model serving" ;
+    rdfs:comment "Deploying models behind APIs for real-time or batch prediction." .
+sg:ModelMonitoring a sg:MLOpsSkill ; rdfs:label "Model monitoring" ;
+    rdfs:comment "Watching deployed models for drift, errors and degraded quality." .
+sg:FeatureStores a sg:MLOpsSkill ; rdfs:label "Feature stores" ;
+    rdfs:comment "Managing and serving ML features consistently for training and inference." .
+
+# =====================================================================
+# Learning order (direct links only; the reasoner adds the transitive ones)
+# Core file already has: Python -> RDF, SQL -> SPARQL, and SPARQL requires RDF.
+# =====================================================================
+
+sg:Python sg:prerequisiteOf sg:Pandas , sg:PyTorch , sg:ApacheAirflow , sg:ScikitLearn .
+sg:Pandas sg:prerequisiteOf sg:FeatureEngineering , sg:Matplotlib .
+sg:Statistics sg:prerequisiteOf sg:MachineLearning , sg:ABTesting .
+sg:MachineLearning sg:prerequisiteOf sg:ScikitLearn , sg:DeepLearning , sg:FeatureEngineering , sg:MLflow , sg:NLP .
+sg:DeepLearning sg:prerequisiteOf sg:PyTorch , sg:TensorFlow , sg:ComputerVision .
+sg:PyTorch sg:prerequisiteOf sg:Transformers .
+sg:NLP sg:prerequisiteOf sg:Transformers .
+sg:Transformers sg:prerequisiteOf sg:Embeddings , sg:FineTuning .
+sg:Embeddings sg:prerequisiteOf sg:RAG .
+sg:PromptEngineering sg:prerequisiteOf sg:RAG , sg:LLMAgents .
+sg:RAG sg:prerequisiteOf sg:LLMAgents .
+
+sg:SQL sg:prerequisiteOf sg:DataModeling , sg:ETL .
+sg:DataModeling sg:prerequisiteOf sg:DataWarehousing , sg:NoSQL , sg:DAX .
+sg:DataWarehousing sg:prerequisiteOf sg:Dbt .
+sg:ETL sg:prerequisiteOf sg:ApacheAirflow , sg:ApacheSpark , sg:Kafka .
+sg:Scala sg:prerequisiteOf sg:ApacheSpark .
+sg:Hadoop sg:prerequisiteOf sg:ApacheSpark .
+
+sg:ShellScripting sg:prerequisiteOf sg:Docker .
+sg:Git sg:prerequisiteOf sg:DevOps .
+sg:CloudComputing sg:prerequisiteOf sg:AWS , sg:Kubernetes .
+sg:Docker sg:prerequisiteOf sg:Kubernetes , sg:ModelServing .
+sg:DevOps sg:prerequisiteOf sg:ModelServing .
+sg:MLflow sg:prerequisiteOf sg:ModelMonitoring .
+sg:ModelServing sg:prerequisiteOf sg:ModelMonitoring .
+sg:FeatureEngineering sg:prerequisiteOf sg:FeatureStores .
+
+sg:DataVisualization sg:prerequisiteOf sg:Tableau , sg:PowerBI , sg:Matplotlib .
+sg:DAX sg:prerequisiteOf sg:PowerBI .
+
+sg:RDF sg:prerequisiteOf sg:OWL , sg:SHACL .
+sg:OWL sg:prerequisiteOf sg:KnowledgeGraphs .
+sg:SPARQL sg:prerequisiteOf sg:KnowledgeGraphs .
+
+# =====================================================================
+# Roles
+# Data Engineer and Knowledge Engineer come from the core file. Data Engineer
+# is kept exactly as it is; Knowledge Engineer gains three more skills.
+# =====================================================================
+
+sg:DataEngineer rdfs:comment "Builds and maintains the pipelines that move data into usable shape." .
+
+sg:KnowledgeEngineer rdfs:comment "Models domains as ontologies and knowledge graphs." ;
+    sg:requiresSkill sg:OWL , sg:SHACL , sg:KnowledgeGraphs .
+
+sg:DataScientist a sg:Role ; rdfs:label "Data Scientist" ;
+    rdfs:comment "Answers questions and builds predictive models from data." ;
+    sg:requiresSkill sg:Python , sg:SQL , sg:Statistics , sg:Pandas , sg:MachineLearning ,
+                     sg:ScikitLearn , sg:FeatureEngineering , sg:ABTesting , sg:DataVisualization .
+
+sg:MLEngineer a sg:Role ; rdfs:label "ML Engineer" ;
+    rdfs:comment "Takes models from experiment to reliable production systems." ;
+    sg:requiresSkill sg:Python , sg:Git , sg:MachineLearning , sg:DeepLearning , sg:PyTorch ,
+                     sg:Docker , sg:MLflow , sg:ModelServing , sg:CloudComputing .
+
+sg:AIEngineer a sg:Role ; rdfs:label "AI Engineer" ;
+    rdfs:comment "Builds applications on top of large language models." ;
+    sg:requiresSkill sg:Python , sg:Git , sg:Transformers , sg:PromptEngineering , sg:Embeddings ,
+                     sg:RAG , sg:LLMAgents , sg:Docker .
+
+sg:DataAnalyst a sg:Role ; rdfs:label "Data Analyst" ;
+    rdfs:comment "Turns data into reports, dashboards and recommendations." ;
+    sg:requiresSkill sg:SQL , sg:Statistics , sg:DataVisualization , sg:Tableau , sg:Pandas , sg:ABTesting .
+
+sg:BIEngineer a sg:Role ; rdfs:label "BI Engineer" ;
+    rdfs:comment "Builds the data models and dashboards that a business runs on." ;
+    sg:requiresSkill sg:SQL , sg:DataModeling , sg:DataWarehousing , sg:DAX , sg:PowerBI , sg:DataVisualization .
+
+sg:AnalyticsEngineer a sg:Role ; rdfs:label "Analytics Engineer" ;
+    rdfs:comment "Transforms raw data into clean, tested, documented models for analysis." ;
+    sg:requiresSkill sg:SQL , sg:Python , sg:Git , sg:DataModeling , sg:DataWarehousing , sg:Dbt .
+
+sg:MLOpsEngineer a sg:Role ; rdfs:label "MLOps Engineer" ;
+    rdfs:comment "Runs the infrastructure for training, deploying and monitoring models." ;
+    sg:requiresSkill sg:Python , sg:Docker , sg:Kubernetes , sg:AWS , sg:DevOps , sg:MLflow ,
+                     sg:ModelServing , sg:ModelMonitoring , sg:FeatureStores .
+
+sg:DataPlatformEngineer a sg:Role ; rdfs:label "Data Platform Engineer" ;
+    rdfs:comment "Builds large-scale batch and streaming data infrastructure." ;
+    sg:requiresSkill sg:Python , sg:SQL , sg:Scala , sg:ETL , sg:ApacheSpark , sg:ApacheAirflow ,
+                     sg:Kafka , sg:NoSQL , sg:AWS .
+
+# =====================================================================
+# Courses and learning resources (generic, fictional titles)
+# =====================================================================
+
+sg:IntroToSPARQL rdfs:comment "Hands-on introduction to querying RDF graphs." .
+sg:RDFFundamentals rdfs:comment "The RDF data model, Turtle syntax and linked data." .
+
+sg:PythonForData a sg:Course ; rdfs:label "Python for Data Work" ;
+    rdfs:comment "Python basics through to cleaning data with pandas." ;
+    sg:teaches sg:Python , sg:Pandas .
+sg:CommandLineAndGit a sg:Course ; rdfs:label "The Command Line and Git" ;
+    rdfs:comment "Shell scripting and version control for everyday development." ;
+    sg:teaches sg:ShellScripting , sg:Git .
+sg:StatisticsFoundations a sg:Course ; rdfs:label "Statistics Foundations" ;
+    rdfs:comment "Probability, inference and experiment design." ;
+    sg:teaches sg:Statistics , sg:ABTesting .
+sg:SQLForAnalysis a sg:Course ; rdfs:label "SQL for Analysis" ;
+    rdfs:comment "Querying, joining and aggregating relational data." ;
+    sg:teaches sg:SQL .
+sg:MachineLearningCourse a sg:Course ; rdfs:label "Machine Learning with scikit-learn" ;
+    rdfs:comment "Supervised learning, model evaluation and feature engineering." ;
+    sg:teaches sg:MachineLearning , sg:ScikitLearn , sg:FeatureEngineering .
+sg:DeepLearningCourse a sg:Course ; rdfs:label "Deep Learning with PyTorch" ;
+    rdfs:comment "Neural networks from scratch to modern training loops." ;
+    sg:teaches sg:DeepLearning , sg:PyTorch .
+sg:VisionAndTensorFlow a sg:Course ; rdfs:label "Computer Vision with TensorFlow" ;
+    rdfs:comment "Image models built and deployed with TensorFlow." ;
+    sg:teaches sg:ComputerVision , sg:TensorFlow .
+sg:NLPFoundations a sg:Course ; rdfs:label "NLP Foundations" ;
+    rdfs:comment "Classical and neural methods for text." ;
+    sg:teaches sg:NLP .
+sg:TransformersCourse a sg:Course ; rdfs:label "Transformers and LLMs" ;
+    rdfs:comment "How attention works, embeddings, and fine-tuning pretrained models." ;
+    sg:teaches sg:Transformers , sg:Embeddings , sg:FineTuning .
+sg:BuildingRAG a sg:Course ; rdfs:label "Building RAG Applications" ;
+    rdfs:comment "Prompting, retrieval and evaluation for grounded LLM apps." ;
+    sg:teaches sg:PromptEngineering , sg:RAG .
+sg:AgentsWorkshop a sg:Course ; rdfs:label "LLM Agents Workshop" ;
+    rdfs:comment "Tool use, planning and evaluation for agentic systems." ;
+    sg:teaches sg:LLMAgents .
+sg:DataModelingCourse a sg:Course ; rdfs:label "Data Modeling and Warehousing" ;
+    rdfs:comment "Dimensional modelling and warehouse design." ;
+    sg:teaches sg:DataModeling , sg:DataWarehousing .
+sg:AnalyticsEngineeringDbt a sg:Course ; rdfs:label "Analytics Engineering with dbt" ;
+    rdfs:comment "Building tested, documented transformation layers." ;
+    sg:teaches sg:Dbt .
+sg:PipelinesCourse a sg:Course ; rdfs:label "Data Pipelines with Spark and Airflow" ;
+    rdfs:comment "Batch ETL at scale, from Hadoop roots to orchestrated Spark jobs." ;
+    sg:teaches sg:ETL , sg:ApacheSpark , sg:ApacheAirflow , sg:Hadoop .
+sg:StreamingAndNoSQL a sg:Course ; rdfs:label "Streaming and NoSQL Systems" ;
+    rdfs:comment "Event streaming with Kafka and non-relational storage." ;
+    sg:teaches sg:Kafka , sg:NoSQL .
+sg:ScalaForData a sg:Course ; rdfs:label "Scala for Data Engineers" ;
+    rdfs:comment "Functional programming in Scala for Spark users." ;
+    sg:teaches sg:Scala .
+sg:CloudFundamentals a sg:Course ; rdfs:label "Cloud Fundamentals on AWS" ;
+    rdfs:comment "Core cloud services and how to use them." ;
+    sg:teaches sg:CloudComputing , sg:AWS .
+sg:ContainersCourse a sg:Course ; rdfs:label "Docker and Kubernetes" ;
+    rdfs:comment "Containerising applications and running them on a cluster." ;
+    sg:teaches sg:Docker , sg:Kubernetes .
+sg:MLOpsCourse a sg:Course ; rdfs:label "MLOps in Practice" ;
+    rdfs:comment "CI/CD for ML, experiment tracking, serving, monitoring and feature stores." ;
+    sg:teaches sg:DevOps , sg:MLflow , sg:ModelServing , sg:ModelMonitoring , sg:FeatureStores .
+sg:VizPrinciples a sg:Course ; rdfs:label "Data Visualization Principles" ;
+    rdfs:comment "Chart choice, colour and clarity, with Matplotlib examples." ;
+    sg:teaches sg:DataVisualization , sg:Matplotlib .
+sg:BIDashboards a sg:Course ; rdfs:label "BI Dashboards with Tableau and Power BI" ;
+    rdfs:comment "Building dashboards and DAX measures for business users." ;
+    sg:teaches sg:Tableau , sg:PowerBI , sg:DAX .
+sg:OntologyEngineering a sg:Course ; rdfs:label "Ontology Engineering with OWL and SHACL" ;
+    rdfs:comment "Designing ontologies, running reasoners and validating data." ;
+    sg:teaches sg:OWL , sg:SHACL , sg:KnowledgeGraphs .
+sg:GraphDatabases a sg:Course ; rdfs:label "Property Graphs with Cypher" ;
+    rdfs:comment "Modelling and querying property graph databases." ;
+    sg:teaches sg:Cypher .
+sg:RForStatistics a sg:Course ; rdfs:label "R for Statistical Computing" ;
+    rdfs:comment "Statistical analysis and graphics in R." ;
+    sg:teaches sg:R .
+
+# =====================================================================
+# People (fictional). Ada and Ben come from the core file; they gain a few skills.
+# =====================================================================
+
+sg:Ada sg:hasSkill sg:Pandas , sg:Git , sg:ETL , sg:DataModeling , sg:ApacheAirflow .
+sg:Ben sg:hasSkill sg:Git , sg:Pandas , sg:Statistics .
+
+sg:Chloe a sg:Person ; rdfs:label "Chloe" ;
+    sg:hasRole sg:DataAnalyst ;
+    sg:hasSkill sg:SQL , sg:Statistics , sg:DataVisualization , sg:Tableau .
+
+sg:Dev a sg:Person ; rdfs:label "Dev" ;
+    sg:hasRole sg:MLEngineer ;
+    sg:hasSkill sg:Python , sg:Pandas , sg:Git , sg:Statistics , sg:MachineLearning , sg:ScikitLearn ,
+                sg:DeepLearning , sg:PyTorch .
+
+sg:Elena a sg:Person ; rdfs:label "Elena" ;
+    sg:hasRole sg:DataScientist ;
+    sg:hasSkill sg:Python , sg:R , sg:SQL , sg:Statistics , sg:Pandas , sg:MachineLearning ,
+                sg:ScikitLearn , sg:DataVisualization , sg:Matplotlib .
+
+sg:Farid a sg:Person ; rdfs:label "Farid" ;
+    sg:hasRole sg:AnalyticsEngineer ;
+    sg:hasSkill sg:SQL , sg:Git , sg:DataModeling , sg:DataWarehousing , sg:Dbt .

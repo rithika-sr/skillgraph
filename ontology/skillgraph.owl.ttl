@@ -8,6 +8,7 @@
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
 <http://example.org/skillgraph> a owl:Ontology ;
     rdfs:label "SkillGraph ontology" ;
@@ -62,6 +63,45 @@ sg:SemanticWebSkill a owl:Class ;
     rdfs:subClassOf sg:Skill ;
     rdfs:label "Semantic Web skill" ;
     rdfs:comment "A skill in a Semantic Web standard such as RDF, SPARQL, OWL or SHACL." .
+
+# ---- Phase 7: more skill areas for the SkillGraph Explorer ----
+# Deep learning is a kind of machine learning, and LLM/GenAI skills are a kind
+# of deep learning, so the reasoner infers the broader types automatically.
+
+sg:MachineLearningSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Machine learning skill" ;
+    rdfs:comment "A skill in statistics, classical machine learning or experimentation." .
+
+sg:DeepLearningSkill a owl:Class ;
+    rdfs:subClassOf sg:MachineLearningSkill ;
+    rdfs:label "Deep learning skill" ;
+    rdfs:comment "A machine learning skill based on neural networks." .
+
+sg:LLMSkill a owl:Class ;
+    rdfs:subClassOf sg:DeepLearningSkill ;
+    rdfs:label "LLM / GenAI skill" ;
+    rdfs:comment "A deep learning skill for building with large language models and generative AI." .
+
+sg:DataEngineeringSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Data engineering skill" ;
+    rdfs:comment "A skill in moving, storing, modelling and transforming data at scale." .
+
+sg:CloudSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Cloud skill" ;
+    rdfs:comment "A skill in cloud platforms, containers and infrastructure." .
+
+sg:VisualizationSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Visualization skill" ;
+    rdfs:comment "A skill in presenting data visually, from chart design to BI tools." .
+
+sg:MLOpsSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "MLOps skill" ;
+    rdfs:comment "A skill in deploying, tracking and operating machine learning systems." .
 
 # ---- A DEFINED class: membership is worked out by the reasoner ----
 # "A SemanticWebRole is exactly a Role that requires at least one SemanticWebSkill."
@@ -128,3 +168,18 @@ sg:requires a owl:ObjectProperty ;
     rdfs:range  sg:Skill ;
     rdfs:label "requires" ;
     rdfs:comment "Links a skill to a skill you need to learn first. Inverse of prerequisiteOf." .
+
+# =====================================================================
+# Annotation properties (Phase 7): links to other vocabularies
+# =====================================================================
+# Declared as annotation properties so the ontology stays in OWL 2 DL: they
+# describe our skills for people and other datasets, and don't take part in
+# reasoning.
+
+skos:exactMatch a owl:AnnotationProperty ;
+    rdfs:label "exact match" ;
+    rdfs:comment "Links a SkillGraph skill to an ESCO skill with the same meaning (from the SKOS vocabulary)." .
+
+skos:closeMatch a owl:AnnotationProperty ;
+    rdfs:label "close match" ;
+    rdfs:comment "Links a SkillGraph skill to an ESCO skill that is similar but not identical (from the SKOS vocabulary)." .

@@ -163,7 +163,7 @@ didn't match comes back as `None`.
 ### Phase 3 — An OWL ontology and a reasoner
 
 [`ontology/skillgraph.owl.ttl`](ontology/skillgraph.owl.ttl) defines the schema: 8 classes and 6 object
-properties, each with an `rdfs:label` and `rdfs:comment`. [`notebooks/03_owl_reasoning.ipynb`](notebooks/03_owl_reasoning.ipynb)
+properties in Phase 3 (15 classes since Phase 7 added more skill areas), each with an `rdfs:label` and `rdfs:comment`. [`notebooks/03_owl_reasoning.ipynb`](notebooks/03_owl_reasoning.ipynb)
 inspects it with owlready2, runs the owlrl reasoner over ontology + data, and compares the graph before and after.
 The data file got a small, clearly marked enrichment (skill subclasses, prerequisite links, Python for
 Knowledge Engineer, and an untyped course) so the reasoner has something to show.
@@ -179,7 +179,7 @@ individuals (members). `rdfs:subClassOf` builds a hierarchy: every `SemanticWebS
 rules: transitive and inverse properties, `someValuesFrom` restrictions, and class definitions using
 `equivalentClass`. More rules mean more facts a reasoner can derive.
 
-**What the reasoner derived from 124 written triples** (it added 288, mostly OWL bookkeeping; the counts include Phase 5's disjointness axioms):
+**What the reasoner derived from 158 written triples** (it added 346, mostly OWL bookkeeping; the counts include the ontology additions from Phases 5 and 7):
 
 | Rule | We wrote | Reasoner added |
 |---|---|---|
@@ -316,7 +316,7 @@ consistency and catch modelling mistakes. Either way, check consistency before t
 [`docs/skillgraph.html`](docs/skillgraph.html), published with GitHub Pages. [`src/screenshot.py`](src/screenshot.py)
 captures it with headless Chromium (Playwright). [Notebook 06](notebooks/06_visualization.ipynb) runs the build and explains it.
 
-**Most of a reasoned graph isn't worth drawing.** Reasoning turned 124 triples into 412, but only 17 are relationships
+**Most of a reasoned graph isn't worth drawing.** Reasoning turned 158 triples into 504, but only 17 are relationships
 between individuals. The rest are classes, blank nodes, `owl:Thing`, `owl:sameAs` and other bookkeeping. Filtering to
 our own individuals and five properties is what makes the picture readable. I also left out `requires`, because it's
 the inverse of `prerequisiteOf` and would draw every link twice.
