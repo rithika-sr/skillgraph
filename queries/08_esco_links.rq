@@ -1,0 +1,20 @@
+# Q8 — Which skills link to ESCO, the EU's skills classification?
+#
+# How it works:
+#   skos:exactMatch and skos:closeMatch point from our skill URIs to ESCO's.
+#   VALUES lists the two properties so one query covers both, and the
+#   ?match variable reports which one was used. This is linked data: our
+#   graph reuses someone else's identifiers instead of copying their data.
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?skillName ?match ?esco
+WHERE {
+    VALUES ?match { skos:exactMatch skos:closeMatch }
+    ?skill a sg:Skill ;
+           rdfs:label ?skillName ;
+           ?match ?esco .
+}
+ORDER BY ?match ?skillName

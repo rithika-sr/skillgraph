@@ -1,0 +1,3905 @@
+{
+ "meta": {
+  "generated": "2026-12-07",
+  "source": "https://github.com/rithika-sr/skillgraph",
+  "nodes": 94,
+  "edges": 295,
+  "inferredEdges": 74,
+  "inferredTypes": 66,
+  "counts": {
+   "Person": 6,
+   "Role": 10,
+   "Course": 26,
+   "Skill": 52
+  },
+  "writtenTriples": 514,
+  "reasonedTriples": 1591
+ },
+ "areas": [
+  "ProgrammingSkill",
+  "QuerySkill",
+  "SemanticWebSkill",
+  "MachineLearningSkill",
+  "DataEngineeringSkill",
+  "CloudSkill",
+  "VisualizationSkill",
+  "MLOpsSkill"
+ ],
+ "classes": [
+  {
+   "id": "CloudSkill",
+   "label": "Cloud skill",
+   "comment": "A skill in cloud platforms, containers and infrastructure.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "Course",
+   "label": "Course",
+   "comment": "A learning resource that teaches one or more skills.",
+   "parents": [],
+   "defined": false
+  },
+  {
+   "id": "DataEngineeringSkill",
+   "label": "Data engineering skill",
+   "comment": "A skill in moving, storing, modelling and transforming data at scale.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "DeepLearningSkill",
+   "label": "Deep learning skill",
+   "comment": "A machine learning skill based on neural networks.",
+   "parents": [
+    "MachineLearningSkill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "LLMSkill",
+   "label": "LLM / GenAI skill",
+   "comment": "A deep learning skill for building with large language models and generative AI.",
+   "parents": [
+    "DeepLearningSkill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "MLOpsSkill",
+   "label": "MLOps skill",
+   "comment": "A skill in deploying, tracking and operating machine learning systems.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "MachineLearningSkill",
+   "label": "Machine learning skill",
+   "comment": "A skill in statistics, classical machine learning or experimentation.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "Person",
+   "label": "Person",
+   "comment": "A human being who can have skills and hold roles.",
+   "parents": [],
+   "defined": false
+  },
+  {
+   "id": "ProgrammingSkill",
+   "label": "Programming skill",
+   "comment": "A skill in a general-purpose programming language.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "QuerySkill",
+   "label": "Query skill",
+   "comment": "A skill in a language for querying data.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "Role",
+   "label": "Role",
+   "comment": "A job or position that requires a set of skills.",
+   "parents": [],
+   "defined": false
+  },
+  {
+   "id": "SemanticWebRole",
+   "label": "Semantic Web role",
+   "comment": "Defined class: any role that requires at least one Semantic Web skill. Never asserted by hand; the reasoner fills it in.",
+   "parents": [],
+   "defined": true
+  },
+  {
+   "id": "SemanticWebSkill",
+   "label": "Semantic Web skill",
+   "comment": "A skill in a Semantic Web standard such as RDF, SPARQL, OWL or SHACL.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  },
+  {
+   "id": "Skill",
+   "label": "Skill",
+   "comment": "An ability a person can have and a role can require.",
+   "parents": [],
+   "defined": false
+  },
+  {
+   "id": "VisualizationSkill",
+   "label": "Visualization skill",
+   "comment": "A skill in presenting data visually, from chart design to BI tools.",
+   "parents": [
+    "Skill"
+   ],
+   "defined": false
+  }
+ ],
+ "properties": [
+  {
+   "id": "hasSkill",
+   "label": "has skill",
+   "comment": "Links a person to a skill they have."
+  },
+  {
+   "id": "hasRole",
+   "label": "has role",
+   "comment": "Links a person to a role they hold."
+  },
+  {
+   "id": "requiresSkill",
+   "label": "requires skill",
+   "comment": "Links a role to a skill needed to perform it."
+  },
+  {
+   "id": "teaches",
+   "label": "teaches",
+   "comment": "Links a course to a skill it teaches."
+  },
+  {
+   "id": "prerequisiteOf",
+   "label": "prerequisite of",
+   "comment": "Links a skill to a skill that builds on it: learn the subject before the object. Transitive."
+  }
+ ],
+ "nodes": [
+  {
+   "id": "ABTesting",
+   "iri": "http://example.org/skillgraph#ABTesting",
+   "label": "A/B testing",
+   "comment": "Designing and analysing controlled experiments.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "MachineLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "AIEngineer",
+   "iri": "http://example.org/skillgraph#AIEngineer",
+   "label": "AI Engineer",
+   "comment": "Builds applications on top of large language models.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "AWS",
+   "iri": "http://example.org/skillgraph#AWS",
+   "label": "AWS",
+   "comment": "Amazon Web Services, a major cloud platform.",
+   "kind": "Skill",
+   "area": "CloudSkill",
+   "areas": [
+    "CloudSkill"
+   ],
+   "types": [
+    {
+     "id": "CloudSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Ada",
+   "iri": "http://example.org/skillgraph#Ada",
+   "label": "Ada",
+   "comment": "",
+   "kind": "Person",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Person",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "AgentsWorkshop",
+   "iri": "http://example.org/skillgraph#AgentsWorkshop",
+   "label": "LLM Agents Workshop",
+   "comment": "Tool use, planning and evaluation for agentic systems.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "AnalyticsEngineer",
+   "iri": "http://example.org/skillgraph#AnalyticsEngineer",
+   "label": "Analytics Engineer",
+   "comment": "Transforms raw data into clean, tested, documented models for analysis.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "AnalyticsEngineeringDbt",
+   "iri": "http://example.org/skillgraph#AnalyticsEngineeringDbt",
+   "label": "Analytics Engineering with dbt",
+   "comment": "Building tested, documented transformation layers.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ApacheAirflow",
+   "iri": "http://example.org/skillgraph#ApacheAirflow",
+   "label": "Apache Airflow",
+   "comment": "Workflow orchestration for scheduling data pipelines.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ApacheSpark",
+   "iri": "http://example.org/skillgraph#ApacheSpark",
+   "label": "Apache Spark",
+   "comment": "Distributed engine for large-scale data processing.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "BIDashboards",
+   "iri": "http://example.org/skillgraph#BIDashboards",
+   "label": "BI Dashboards with Tableau and Power BI",
+   "comment": "Building dashboards and DAX measures for business users.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "BIEngineer",
+   "iri": "http://example.org/skillgraph#BIEngineer",
+   "label": "BI Engineer",
+   "comment": "Builds the data models and dashboards that a business runs on.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Ben",
+   "iri": "http://example.org/skillgraph#Ben",
+   "label": "Ben",
+   "comment": "",
+   "kind": "Person",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Person",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "BuildingRAG",
+   "iri": "http://example.org/skillgraph#BuildingRAG",
+   "label": "Building RAG Applications",
+   "comment": "Prompting, retrieval and evaluation for grounded LLM apps.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Chloe",
+   "iri": "http://example.org/skillgraph#Chloe",
+   "label": "Chloe",
+   "comment": "",
+   "kind": "Person",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Person",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "CloudComputing",
+   "iri": "http://example.org/skillgraph#CloudComputing",
+   "label": "Cloud computing",
+   "comment": "Core cloud concepts: compute, storage, networking and managed services.",
+   "kind": "Skill",
+   "area": "CloudSkill",
+   "areas": [
+    "CloudSkill"
+   ],
+   "types": [
+    {
+     "id": "CloudSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/bd14968e-e409-45af-b362-3495ed7b10e0",
+     "match": "close"
+    }
+   ]
+  },
+  {
+   "id": "CloudFundamentals",
+   "iri": "http://example.org/skillgraph#CloudFundamentals",
+   "label": "Cloud Fundamentals on AWS",
+   "comment": "Core cloud services and how to use them.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "CommandLineAndGit",
+   "iri": "http://example.org/skillgraph#CommandLineAndGit",
+   "label": "The Command Line and Git",
+   "comment": "Shell scripting and version control for everyday development.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ComputerVision",
+   "iri": "http://example.org/skillgraph#ComputerVision",
+   "label": "Computer vision",
+   "comment": "Deep learning for images and video.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "DeepLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ContainersCourse",
+   "iri": "http://example.org/skillgraph#ContainersCourse",
+   "label": "Docker and Kubernetes",
+   "comment": "Containerising applications and running them on a cluster.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Cypher",
+   "iri": "http://example.org/skillgraph#Cypher",
+   "label": "Cypher",
+   "comment": "Query language for property graph databases.",
+   "kind": "Skill",
+   "area": "QuerySkill",
+   "areas": [
+    "QuerySkill"
+   ],
+   "types": [
+    {
+     "id": "QuerySkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DAX",
+   "iri": "http://example.org/skillgraph#DAX",
+   "label": "DAX",
+   "comment": "Formula and query language for Power BI data models.",
+   "kind": "Skill",
+   "area": "QuerySkill",
+   "areas": [
+    "QuerySkill"
+   ],
+   "types": [
+    {
+     "id": "QuerySkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DataAnalyst",
+   "iri": "http://example.org/skillgraph#DataAnalyst",
+   "label": "Data Analyst",
+   "comment": "Turns data into reports, dashboards and recommendations.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DataEngineer",
+   "iri": "http://example.org/skillgraph#DataEngineer",
+   "label": "Data Engineer",
+   "comment": "Builds and maintains the pipelines that move data into usable shape.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DataModeling",
+   "iri": "http://example.org/skillgraph#DataModeling",
+   "label": "Data modeling",
+   "comment": "Designing tables, keys and relationships, including dimensional models.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DataModelingCourse",
+   "iri": "http://example.org/skillgraph#DataModelingCourse",
+   "label": "Data Modeling and Warehousing",
+   "comment": "Dimensional modelling and warehouse design.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DataPlatformEngineer",
+   "iri": "http://example.org/skillgraph#DataPlatformEngineer",
+   "label": "Data Platform Engineer",
+   "comment": "Builds large-scale batch and streaming data infrastructure.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DataScientist",
+   "iri": "http://example.org/skillgraph#DataScientist",
+   "label": "Data Scientist",
+   "comment": "Answers questions and builds predictive models from data.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DataVisualization",
+   "iri": "http://example.org/skillgraph#DataVisualization",
+   "label": "Data visualization",
+   "comment": "Choosing and designing charts that communicate clearly.",
+   "kind": "Skill",
+   "area": "VisualizationSkill",
+   "areas": [
+    "VisualizationSkill"
+   ],
+   "types": [
+    {
+     "id": "VisualizationSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/c3e36d05-8ae8-447f-bb2b-6f9409f85389",
+     "match": "close"
+    }
+   ]
+  },
+  {
+   "id": "DataWarehousing",
+   "iri": "http://example.org/skillgraph#DataWarehousing",
+   "label": "Data warehousing",
+   "comment": "Building analytical stores optimised for reporting and analysis.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Dbt",
+   "iri": "http://example.org/skillgraph#Dbt",
+   "label": "dbt",
+   "comment": "SQL-based transformation framework for analytics engineering.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DeepLearning",
+   "iri": "http://example.org/skillgraph#DeepLearning",
+   "label": "Deep learning",
+   "comment": "Neural networks, backpropagation and training at scale.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "DeepLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DeepLearningCourse",
+   "iri": "http://example.org/skillgraph#DeepLearningCourse",
+   "label": "Deep Learning with PyTorch",
+   "comment": "Neural networks from scratch to modern training loops.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Dev",
+   "iri": "http://example.org/skillgraph#Dev",
+   "label": "Dev",
+   "comment": "",
+   "kind": "Person",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Person",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "DevOps",
+   "iri": "http://example.org/skillgraph#DevOps",
+   "label": "DevOps & CI/CD",
+   "comment": "Automated testing, integration and delivery of software.",
+   "kind": "Skill",
+   "area": "MLOpsSkill",
+   "areas": [
+    "MLOpsSkill"
+   ],
+   "types": [
+    {
+     "id": "MLOpsSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/f0de4973-0a70-4644-8fd4-3a97080476f4",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "Docker",
+   "iri": "http://example.org/skillgraph#Docker",
+   "label": "Docker",
+   "comment": "Packaging applications and their dependencies as containers.",
+   "kind": "Skill",
+   "area": "CloudSkill",
+   "areas": [
+    "CloudSkill"
+   ],
+   "types": [
+    {
+     "id": "CloudSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ETL",
+   "iri": "http://example.org/skillgraph#ETL",
+   "label": "ETL / ELT pipelines",
+   "comment": "Extracting, transforming and loading data between systems.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Elena",
+   "iri": "http://example.org/skillgraph#Elena",
+   "label": "Elena",
+   "comment": "",
+   "kind": "Person",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Person",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Embeddings",
+   "iri": "http://example.org/skillgraph#Embeddings",
+   "label": "Embeddings & vector search",
+   "comment": "Representing text as vectors and searching by similarity.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "LLMSkill",
+     "inferred": false
+    },
+    {
+     "id": "DeepLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Farid",
+   "iri": "http://example.org/skillgraph#Farid",
+   "label": "Farid",
+   "comment": "",
+   "kind": "Person",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Person",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "FeatureEngineering",
+   "iri": "http://example.org/skillgraph#FeatureEngineering",
+   "label": "Feature engineering",
+   "comment": "Turning raw data into informative model inputs.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "MachineLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "FeatureStores",
+   "iri": "http://example.org/skillgraph#FeatureStores",
+   "label": "Feature stores",
+   "comment": "Managing and serving ML features consistently for training and inference.",
+   "kind": "Skill",
+   "area": "MLOpsSkill",
+   "areas": [
+    "MLOpsSkill"
+   ],
+   "types": [
+    {
+     "id": "MLOpsSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "FineTuning",
+   "iri": "http://example.org/skillgraph#FineTuning",
+   "label": "LLM fine-tuning",
+   "comment": "Adapting a pretrained language model to a task with further training.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "LLMSkill",
+     "inferred": false
+    },
+    {
+     "id": "DeepLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Git",
+   "iri": "http://example.org/skillgraph#Git",
+   "label": "Git",
+   "comment": "Version control for code, notebooks and configuration.",
+   "kind": "Skill",
+   "area": "ProgrammingSkill",
+   "areas": [
+    "ProgrammingSkill"
+   ],
+   "types": [
+    {
+     "id": "ProgrammingSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "GraphDatabases",
+   "iri": "http://example.org/skillgraph#GraphDatabases",
+   "label": "Property Graphs with Cypher",
+   "comment": "Modelling and querying property graph databases.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Hadoop",
+   "iri": "http://example.org/skillgraph#Hadoop",
+   "label": "Hadoop",
+   "comment": "Open-source framework for distributed storage and MapReduce processing.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/e46291c7-52b9-4174-bd59-178884861038",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "IntroToSPARQL",
+   "iri": "http://example.org/skillgraph#IntroToSPARQL",
+   "label": "Intro to SPARQL",
+   "comment": "Hands-on introduction to querying RDF graphs.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Kafka",
+   "iri": "http://example.org/skillgraph#Kafka",
+   "label": "Apache Kafka",
+   "comment": "Distributed event streaming platform.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "KnowledgeEngineer",
+   "iri": "http://example.org/skillgraph#KnowledgeEngineer",
+   "label": "Knowledge Engineer",
+   "comment": "Models domains as ontologies and knowledge graphs.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    },
+    {
+     "id": "SemanticWebRole",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "KnowledgeGraphs",
+   "iri": "http://example.org/skillgraph#KnowledgeGraphs",
+   "label": "Knowledge graphs",
+   "comment": "Designing, building and querying knowledge graphs end to end.",
+   "kind": "Skill",
+   "area": "SemanticWebSkill",
+   "areas": [
+    "SemanticWebSkill"
+   ],
+   "types": [
+    {
+     "id": "SemanticWebSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Kubernetes",
+   "iri": "http://example.org/skillgraph#Kubernetes",
+   "label": "Kubernetes",
+   "comment": "Orchestrating containers across a cluster.",
+   "kind": "Skill",
+   "area": "CloudSkill",
+   "areas": [
+    "CloudSkill"
+   ],
+   "types": [
+    {
+     "id": "CloudSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "LLMAgents",
+   "iri": "http://example.org/skillgraph#LLMAgents",
+   "label": "LLM agents",
+   "comment": "Building LLM systems that plan and call tools in a loop.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "LLMSkill",
+     "inferred": false
+    },
+    {
+     "id": "DeepLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "MLEngineer",
+   "iri": "http://example.org/skillgraph#MLEngineer",
+   "label": "ML Engineer",
+   "comment": "Takes models from experiment to reliable production systems.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "MLOpsCourse",
+   "iri": "http://example.org/skillgraph#MLOpsCourse",
+   "label": "MLOps in Practice",
+   "comment": "CI/CD for ML, experiment tracking, serving, monitoring and feature stores.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "MLOpsEngineer",
+   "iri": "http://example.org/skillgraph#MLOpsEngineer",
+   "label": "MLOps Engineer",
+   "comment": "Runs the infrastructure for training, deploying and monitoring models.",
+   "kind": "Role",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Role",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "MLflow",
+   "iri": "http://example.org/skillgraph#MLflow",
+   "label": "MLflow",
+   "comment": "Tracking experiments and managing the model lifecycle.",
+   "kind": "Skill",
+   "area": "MLOpsSkill",
+   "areas": [
+    "MLOpsSkill"
+   ],
+   "types": [
+    {
+     "id": "MLOpsSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "MachineLearning",
+   "iri": "http://example.org/skillgraph#MachineLearning",
+   "label": "Machine learning",
+   "comment": "Supervised and unsupervised learning, training and generalisation.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "MachineLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/8369c2d6-c100-4cf6-bd83-9668d8678433",
+     "match": "close"
+    }
+   ]
+  },
+  {
+   "id": "MachineLearningCourse",
+   "iri": "http://example.org/skillgraph#MachineLearningCourse",
+   "label": "Machine Learning with scikit-learn",
+   "comment": "Supervised learning, model evaluation and feature engineering.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Matplotlib",
+   "iri": "http://example.org/skillgraph#Matplotlib",
+   "label": "Matplotlib",
+   "comment": "Python plotting library.",
+   "kind": "Skill",
+   "area": "VisualizationSkill",
+   "areas": [
+    "VisualizationSkill"
+   ],
+   "types": [
+    {
+     "id": "VisualizationSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ModelMonitoring",
+   "iri": "http://example.org/skillgraph#ModelMonitoring",
+   "label": "Model monitoring",
+   "comment": "Watching deployed models for drift, errors and degraded quality.",
+   "kind": "Skill",
+   "area": "MLOpsSkill",
+   "areas": [
+    "MLOpsSkill"
+   ],
+   "types": [
+    {
+     "id": "MLOpsSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ModelServing",
+   "iri": "http://example.org/skillgraph#ModelServing",
+   "label": "Model serving",
+   "comment": "Deploying models behind APIs for real-time or batch prediction.",
+   "kind": "Skill",
+   "area": "MLOpsSkill",
+   "areas": [
+    "MLOpsSkill"
+   ],
+   "types": [
+    {
+     "id": "MLOpsSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "NLP",
+   "iri": "http://example.org/skillgraph#NLP",
+   "label": "Natural language processing",
+   "comment": "Methods for working with human language: tokenisation, classification, extraction.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "MachineLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/fff0e2cd-d0bd-4b02-9daf-158b79d9688a",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "NLPFoundations",
+   "iri": "http://example.org/skillgraph#NLPFoundations",
+   "label": "NLP Foundations",
+   "comment": "Classical and neural methods for text.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "NoSQL",
+   "iri": "http://example.org/skillgraph#NoSQL",
+   "label": "NoSQL databases",
+   "comment": "Non-relational stores: document, key-value and wide-column.",
+   "kind": "Skill",
+   "area": "DataEngineeringSkill",
+   "areas": [
+    "DataEngineeringSkill"
+   ],
+   "types": [
+    {
+     "id": "DataEngineeringSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/76ef6ed3-1658-4a1a-9593-204d799c6d0c",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "OWL",
+   "iri": "http://example.org/skillgraph#OWL",
+   "label": "OWL",
+   "comment": "The Web Ontology Language for defining classes, properties and rules a reasoner can use.",
+   "kind": "Skill",
+   "area": "SemanticWebSkill",
+   "areas": [
+    "SemanticWebSkill"
+   ],
+   "types": [
+    {
+     "id": "SemanticWebSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "OntologyEngineering",
+   "iri": "http://example.org/skillgraph#OntologyEngineering",
+   "label": "Ontology Engineering with OWL and SHACL",
+   "comment": "Designing ontologies, running reasoners and validating data.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Pandas",
+   "iri": "http://example.org/skillgraph#Pandas",
+   "label": "pandas",
+   "comment": "Python library for loading, cleaning and reshaping tabular data.",
+   "kind": "Skill",
+   "area": "ProgrammingSkill",
+   "areas": [
+    "ProgrammingSkill"
+   ],
+   "types": [
+    {
+     "id": "ProgrammingSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "PipelinesCourse",
+   "iri": "http://example.org/skillgraph#PipelinesCourse",
+   "label": "Data Pipelines with Spark and Airflow",
+   "comment": "Batch ETL at scale, from Hadoop roots to orchestrated Spark jobs.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "PowerBI",
+   "iri": "http://example.org/skillgraph#PowerBI",
+   "label": "Power BI",
+   "comment": "Microsoft BI tool for reports and dashboards.",
+   "kind": "Skill",
+   "area": "VisualizationSkill",
+   "areas": [
+    "VisualizationSkill"
+   ],
+   "types": [
+    {
+     "id": "VisualizationSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "PromptEngineering",
+   "iri": "http://example.org/skillgraph#PromptEngineering",
+   "label": "Prompt engineering",
+   "comment": "Designing instructions and context that get reliable results from LLMs.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "LLMSkill",
+     "inferred": false
+    },
+    {
+     "id": "DeepLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "PyTorch",
+   "iri": "http://example.org/skillgraph#PyTorch",
+   "label": "PyTorch",
+   "comment": "Python framework for building and training neural networks.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "DeepLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Python",
+   "iri": "http://example.org/skillgraph#Python",
+   "label": "Python",
+   "comment": "General-purpose language used across data, ML and AI work.",
+   "kind": "Skill",
+   "area": "ProgrammingSkill",
+   "areas": [
+    "ProgrammingSkill"
+   ],
+   "types": [
+    {
+     "id": "ProgrammingSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": false
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "PythonForData",
+   "iri": "http://example.org/skillgraph#PythonForData",
+   "label": "Python for Data Work",
+   "comment": "Python basics through to cleaning data with pandas.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "R",
+   "iri": "http://example.org/skillgraph#R",
+   "label": "R",
+   "comment": "Language for statistical computing and graphics.",
+   "kind": "Skill",
+   "area": "ProgrammingSkill",
+   "areas": [
+    "ProgrammingSkill"
+   ],
+   "types": [
+    {
+     "id": "ProgrammingSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/51586df8-1c46-4b47-8583-773cb63bf00b",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "RAG",
+   "iri": "http://example.org/skillgraph#RAG",
+   "label": "Retrieval-augmented generation",
+   "comment": "Grounding LLM answers in documents retrieved at query time.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "LLMSkill",
+     "inferred": false
+    },
+    {
+     "id": "DeepLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "RDF",
+   "iri": "http://example.org/skillgraph#RDF",
+   "label": "RDF",
+   "comment": "The W3C data model that represents knowledge as subject–predicate–object triples.",
+   "kind": "Skill",
+   "area": "SemanticWebSkill",
+   "areas": [
+    "SemanticWebSkill"
+   ],
+   "types": [
+    {
+     "id": "SemanticWebSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "RDFFundamentals",
+   "iri": "http://example.org/skillgraph#RDFFundamentals",
+   "label": "RDF Fundamentals",
+   "comment": "The RDF data model, Turtle syntax and linked data.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "RForStatistics",
+   "iri": "http://example.org/skillgraph#RForStatistics",
+   "label": "R for Statistical Computing",
+   "comment": "Statistical analysis and graphics in R.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "SHACL",
+   "iri": "http://example.org/skillgraph#SHACL",
+   "label": "SHACL",
+   "comment": "The W3C language for validating RDF data against shapes.",
+   "kind": "Skill",
+   "area": "SemanticWebSkill",
+   "areas": [
+    "SemanticWebSkill"
+   ],
+   "types": [
+    {
+     "id": "SemanticWebSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "SPARQL",
+   "iri": "http://example.org/skillgraph#SPARQL",
+   "label": "SPARQL",
+   "comment": "The W3C query language for RDF graphs.",
+   "kind": "Skill",
+   "area": "SemanticWebSkill",
+   "areas": [
+    "QuerySkill",
+    "SemanticWebSkill"
+   ],
+   "types": [
+    {
+     "id": "QuerySkill",
+     "inferred": false
+    },
+    {
+     "id": "SemanticWebSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": false
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/5da8018b-ae85-4cde-ad93-0394369018f3",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "SQL",
+   "iri": "http://example.org/skillgraph#SQL",
+   "label": "SQL",
+   "comment": "The standard language for querying relational databases.",
+   "kind": "Skill",
+   "area": "QuerySkill",
+   "areas": [
+    "QuerySkill"
+   ],
+   "types": [
+    {
+     "id": "QuerySkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": false
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/598de5b0-5b58-4ea7-8058-a4bc4d18c742",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "SQLForAnalysis",
+   "iri": "http://example.org/skillgraph#SQLForAnalysis",
+   "label": "SQL for Analysis",
+   "comment": "Querying, joining and aggregating relational data.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Scala",
+   "iri": "http://example.org/skillgraph#Scala",
+   "label": "Scala",
+   "comment": "JVM language common in big-data engineering, especially with Spark.",
+   "kind": "Skill",
+   "area": "ProgrammingSkill",
+   "areas": [
+    "ProgrammingSkill"
+   ],
+   "types": [
+    {
+     "id": "ProgrammingSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ScalaForData",
+   "iri": "http://example.org/skillgraph#ScalaForData",
+   "label": "Scala for Data Engineers",
+   "comment": "Functional programming in Scala for Spark users.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ScikitLearn",
+   "iri": "http://example.org/skillgraph#ScikitLearn",
+   "label": "scikit-learn",
+   "comment": "Python library for classical machine learning.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "MachineLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "ShellScripting",
+   "iri": "http://example.org/skillgraph#ShellScripting",
+   "label": "Shell scripting",
+   "comment": "Automating tasks on the command line with Bash and Unix tools.",
+   "kind": "Skill",
+   "area": "ProgrammingSkill",
+   "areas": [
+    "ProgrammingSkill"
+   ],
+   "types": [
+    {
+     "id": "ProgrammingSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Statistics",
+   "iri": "http://example.org/skillgraph#Statistics",
+   "label": "Statistics",
+   "comment": "Probability, inference and statistical modelling: the foundation of ML.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "MachineLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": [
+    {
+     "iri": "http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833",
+     "match": "exact"
+    }
+   ]
+  },
+  {
+   "id": "StatisticsFoundations",
+   "iri": "http://example.org/skillgraph#StatisticsFoundations",
+   "label": "Statistics Foundations",
+   "comment": "Probability, inference and experiment design.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "StreamingAndNoSQL",
+   "iri": "http://example.org/skillgraph#StreamingAndNoSQL",
+   "label": "Streaming and NoSQL Systems",
+   "comment": "Event streaming with Kafka and non-relational storage.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Tableau",
+   "iri": "http://example.org/skillgraph#Tableau",
+   "label": "Tableau",
+   "comment": "BI tool for interactive dashboards.",
+   "kind": "Skill",
+   "area": "VisualizationSkill",
+   "areas": [
+    "VisualizationSkill"
+   ],
+   "types": [
+    {
+     "id": "VisualizationSkill",
+     "inferred": false
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "TensorFlow",
+   "iri": "http://example.org/skillgraph#TensorFlow",
+   "label": "TensorFlow",
+   "comment": "Framework for building and deploying neural networks.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "DeepLearningSkill",
+     "inferred": false
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "Transformers",
+   "iri": "http://example.org/skillgraph#Transformers",
+   "label": "Transformers",
+   "comment": "The attention-based architecture behind modern language models.",
+   "kind": "Skill",
+   "area": "MachineLearningSkill",
+   "areas": [
+    "MachineLearningSkill"
+   ],
+   "types": [
+    {
+     "id": "LLMSkill",
+     "inferred": false
+    },
+    {
+     "id": "DeepLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "MachineLearningSkill",
+     "inferred": true
+    },
+    {
+     "id": "Skill",
+     "inferred": true
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "TransformersCourse",
+   "iri": "http://example.org/skillgraph#TransformersCourse",
+   "label": "Transformers and LLMs",
+   "comment": "How attention works, embeddings, and fine-tuning pretrained models.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "VisionAndTensorFlow",
+   "iri": "http://example.org/skillgraph#VisionAndTensorFlow",
+   "label": "Computer Vision with TensorFlow",
+   "comment": "Image models built and deployed with TensorFlow.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  },
+  {
+   "id": "VizPrinciples",
+   "iri": "http://example.org/skillgraph#VizPrinciples",
+   "label": "Data Visualization Principles",
+   "comment": "Chart choice, colour and clarity, with Matplotlib examples.",
+   "kind": "Course",
+   "area": null,
+   "areas": [],
+   "types": [
+    {
+     "id": "Course",
+     "inferred": false
+    }
+   ],
+   "esco": []
+  }
+ ],
+ "edges": [
+  {
+   "source": "Ada",
+   "target": "ApacheAirflow",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ada",
+   "target": "DataModeling",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ada",
+   "target": "ETL",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ada",
+   "target": "Git",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ada",
+   "target": "Pandas",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ada",
+   "target": "Python",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ada",
+   "target": "SQL",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ben",
+   "target": "Git",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ben",
+   "target": "Pandas",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ben",
+   "target": "Python",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ben",
+   "target": "RDF",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ben",
+   "target": "Statistics",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Chloe",
+   "target": "DataVisualization",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Chloe",
+   "target": "SQL",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Chloe",
+   "target": "Statistics",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Chloe",
+   "target": "Tableau",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "DeepLearning",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "Git",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "MachineLearning",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "Pandas",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "PyTorch",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "Python",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "ScikitLearn",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "Statistics",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "DataVisualization",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "MachineLearning",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "Matplotlib",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "Pandas",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "Python",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "R",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "SQL",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "ScikitLearn",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "Statistics",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Farid",
+   "target": "DataModeling",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Farid",
+   "target": "DataWarehousing",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Farid",
+   "target": "Dbt",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Farid",
+   "target": "Git",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Farid",
+   "target": "SQL",
+   "property": "hasSkill",
+   "inferred": false
+  },
+  {
+   "source": "Ada",
+   "target": "DataEngineer",
+   "property": "hasRole",
+   "inferred": false
+  },
+  {
+   "source": "Ben",
+   "target": "KnowledgeEngineer",
+   "property": "hasRole",
+   "inferred": false
+  },
+  {
+   "source": "Chloe",
+   "target": "DataAnalyst",
+   "property": "hasRole",
+   "inferred": false
+  },
+  {
+   "source": "Dev",
+   "target": "MLEngineer",
+   "property": "hasRole",
+   "inferred": false
+  },
+  {
+   "source": "Elena",
+   "target": "DataScientist",
+   "property": "hasRole",
+   "inferred": false
+  },
+  {
+   "source": "Farid",
+   "target": "AnalyticsEngineer",
+   "property": "hasRole",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "Docker",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "Embeddings",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "Git",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "LLMAgents",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "PromptEngineering",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "RAG",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AIEngineer",
+   "target": "Transformers",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AnalyticsEngineer",
+   "target": "DataModeling",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AnalyticsEngineer",
+   "target": "DataWarehousing",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AnalyticsEngineer",
+   "target": "Dbt",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AnalyticsEngineer",
+   "target": "Git",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AnalyticsEngineer",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AnalyticsEngineer",
+   "target": "SQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "BIEngineer",
+   "target": "DAX",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "BIEngineer",
+   "target": "DataModeling",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "BIEngineer",
+   "target": "DataVisualization",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "BIEngineer",
+   "target": "DataWarehousing",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "BIEngineer",
+   "target": "PowerBI",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "BIEngineer",
+   "target": "SQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataAnalyst",
+   "target": "ABTesting",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataAnalyst",
+   "target": "DataVisualization",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataAnalyst",
+   "target": "Pandas",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataAnalyst",
+   "target": "SQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataAnalyst",
+   "target": "Statistics",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataAnalyst",
+   "target": "Tableau",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataEngineer",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataEngineer",
+   "target": "SQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "AWS",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "ApacheAirflow",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "ApacheSpark",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "ETL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "Kafka",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "NoSQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "SQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataPlatformEngineer",
+   "target": "Scala",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "ABTesting",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "DataVisualization",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "FeatureEngineering",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "MachineLearning",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "Pandas",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "SQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "ScikitLearn",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "DataScientist",
+   "target": "Statistics",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "KnowledgeEngineer",
+   "target": "KnowledgeGraphs",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "KnowledgeEngineer",
+   "target": "OWL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "KnowledgeEngineer",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "KnowledgeEngineer",
+   "target": "RDF",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "KnowledgeEngineer",
+   "target": "SHACL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "KnowledgeEngineer",
+   "target": "SPARQL",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "CloudComputing",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "DeepLearning",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "Docker",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "Git",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "MLflow",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "MachineLearning",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "ModelServing",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "PyTorch",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLEngineer",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "AWS",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "DevOps",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "Docker",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "FeatureStores",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "Kubernetes",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "MLflow",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "ModelMonitoring",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "ModelServing",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsEngineer",
+   "target": "Python",
+   "property": "requiresSkill",
+   "inferred": false
+  },
+  {
+   "source": "AgentsWorkshop",
+   "target": "LLMAgents",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "AnalyticsEngineeringDbt",
+   "target": "Dbt",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "BIDashboards",
+   "target": "DAX",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "BIDashboards",
+   "target": "PowerBI",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "BIDashboards",
+   "target": "Tableau",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "BuildingRAG",
+   "target": "PromptEngineering",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "BuildingRAG",
+   "target": "RAG",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "CloudFundamentals",
+   "target": "AWS",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "CloudFundamentals",
+   "target": "CloudComputing",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "CommandLineAndGit",
+   "target": "Git",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "CommandLineAndGit",
+   "target": "ShellScripting",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "ContainersCourse",
+   "target": "Docker",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "ContainersCourse",
+   "target": "Kubernetes",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "DataModelingCourse",
+   "target": "DataModeling",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "DataModelingCourse",
+   "target": "DataWarehousing",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "DeepLearningCourse",
+   "target": "DeepLearning",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "DeepLearningCourse",
+   "target": "PyTorch",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "GraphDatabases",
+   "target": "Cypher",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "IntroToSPARQL",
+   "target": "SPARQL",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsCourse",
+   "target": "DevOps",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsCourse",
+   "target": "FeatureStores",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsCourse",
+   "target": "MLflow",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsCourse",
+   "target": "ModelMonitoring",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MLOpsCourse",
+   "target": "ModelServing",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearningCourse",
+   "target": "FeatureEngineering",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearningCourse",
+   "target": "MachineLearning",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearningCourse",
+   "target": "ScikitLearn",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "NLPFoundations",
+   "target": "NLP",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "OntologyEngineering",
+   "target": "KnowledgeGraphs",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "OntologyEngineering",
+   "target": "OWL",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "OntologyEngineering",
+   "target": "SHACL",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "PipelinesCourse",
+   "target": "ApacheAirflow",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "PipelinesCourse",
+   "target": "ApacheSpark",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "PipelinesCourse",
+   "target": "ETL",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "PipelinesCourse",
+   "target": "Hadoop",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "PythonForData",
+   "target": "Pandas",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "PythonForData",
+   "target": "Python",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "RDFFundamentals",
+   "target": "RDF",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "RForStatistics",
+   "target": "R",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "SQLForAnalysis",
+   "target": "SQL",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "ScalaForData",
+   "target": "Scala",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "StatisticsFoundations",
+   "target": "ABTesting",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "StatisticsFoundations",
+   "target": "Statistics",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "StreamingAndNoSQL",
+   "target": "Kafka",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "StreamingAndNoSQL",
+   "target": "NoSQL",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "TransformersCourse",
+   "target": "Embeddings",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "TransformersCourse",
+   "target": "FineTuning",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "TransformersCourse",
+   "target": "Transformers",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "VisionAndTensorFlow",
+   "target": "ComputerVision",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "VisionAndTensorFlow",
+   "target": "TensorFlow",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "VizPrinciples",
+   "target": "DataVisualization",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "VizPrinciples",
+   "target": "Matplotlib",
+   "property": "teaches",
+   "inferred": false
+  },
+  {
+   "source": "CloudComputing",
+   "target": "AWS",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "CloudComputing",
+   "target": "Kubernetes",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DAX",
+   "target": "PowerBI",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DataModeling",
+   "target": "DAX",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DataModeling",
+   "target": "DataWarehousing",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DataModeling",
+   "target": "Dbt",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DataModeling",
+   "target": "NoSQL",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DataModeling",
+   "target": "PowerBI",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DataVisualization",
+   "target": "Matplotlib",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DataVisualization",
+   "target": "PowerBI",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DataVisualization",
+   "target": "Tableau",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DataWarehousing",
+   "target": "Dbt",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DeepLearning",
+   "target": "ComputerVision",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DeepLearning",
+   "target": "Embeddings",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DeepLearning",
+   "target": "FineTuning",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DeepLearning",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DeepLearning",
+   "target": "PyTorch",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DeepLearning",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DeepLearning",
+   "target": "TensorFlow",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "DeepLearning",
+   "target": "Transformers",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DevOps",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "DevOps",
+   "target": "ModelServing",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Docker",
+   "target": "Kubernetes",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Docker",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Docker",
+   "target": "ModelServing",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "ETL",
+   "target": "ApacheAirflow",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "ETL",
+   "target": "ApacheSpark",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "ETL",
+   "target": "Kafka",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Embeddings",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Embeddings",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "FeatureEngineering",
+   "target": "FeatureStores",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Git",
+   "target": "DevOps",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Git",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Git",
+   "target": "ModelServing",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Hadoop",
+   "target": "ApacheSpark",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "MLflow",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearning",
+   "target": "ComputerVision",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "DeepLearning",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearning",
+   "target": "Embeddings",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "FeatureEngineering",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearning",
+   "target": "FeatureStores",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "FineTuning",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "MLflow",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearning",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "NLP",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearning",
+   "target": "PyTorch",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "ScikitLearn",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "MachineLearning",
+   "target": "TensorFlow",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "MachineLearning",
+   "target": "Transformers",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "ModelServing",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "NLP",
+   "target": "Embeddings",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "NLP",
+   "target": "FineTuning",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "NLP",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "NLP",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "NLP",
+   "target": "Transformers",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "OWL",
+   "target": "KnowledgeGraphs",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Pandas",
+   "target": "FeatureEngineering",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Pandas",
+   "target": "FeatureStores",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Pandas",
+   "target": "Matplotlib",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "PromptEngineering",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "PromptEngineering",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "PyTorch",
+   "target": "Embeddings",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "PyTorch",
+   "target": "FineTuning",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "PyTorch",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "PyTorch",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "PyTorch",
+   "target": "Transformers",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Python",
+   "target": "ApacheAirflow",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Python",
+   "target": "Embeddings",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "FeatureEngineering",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "FeatureStores",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "FineTuning",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "KnowledgeGraphs",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "Matplotlib",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "OWL",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "Pandas",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Python",
+   "target": "PyTorch",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Python",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "RDF",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Python",
+   "target": "SHACL",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "SPARQL",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Python",
+   "target": "ScikitLearn",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Python",
+   "target": "Transformers",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "RAG",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "RDF",
+   "target": "KnowledgeGraphs",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "RDF",
+   "target": "OWL",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "RDF",
+   "target": "SHACL",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "RDF",
+   "target": "SPARQL",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SPARQL",
+   "target": "KnowledgeGraphs",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "SQL",
+   "target": "ApacheAirflow",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "ApacheSpark",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "DAX",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "DataModeling",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "SQL",
+   "target": "DataWarehousing",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "Dbt",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "ETL",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "SQL",
+   "target": "Kafka",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "KnowledgeGraphs",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "NoSQL",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "PowerBI",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "SPARQL",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Scala",
+   "target": "ApacheSpark",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "ShellScripting",
+   "target": "Docker",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "ShellScripting",
+   "target": "Kubernetes",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "ShellScripting",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "ShellScripting",
+   "target": "ModelServing",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "ABTesting",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Statistics",
+   "target": "ComputerVision",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "DeepLearning",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "Embeddings",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "FeatureEngineering",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "FeatureStores",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "FineTuning",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "MLflow",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "MachineLearning",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Statistics",
+   "target": "ModelMonitoring",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "NLP",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "PyTorch",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "ScikitLearn",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "TensorFlow",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Statistics",
+   "target": "Transformers",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Transformers",
+   "target": "Embeddings",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Transformers",
+   "target": "FineTuning",
+   "property": "prerequisiteOf",
+   "inferred": false
+  },
+  {
+   "source": "Transformers",
+   "target": "LLMAgents",
+   "property": "prerequisiteOf",
+   "inferred": true
+  },
+  {
+   "source": "Transformers",
+   "target": "RAG",
+   "property": "prerequisiteOf",
+   "inferred": true
+  }
+ ]
+}

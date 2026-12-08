@@ -1,0 +1,42 @@
+[
+ {
+  "file": "01_people_skills.rq",
+  "title": "List all people and their skills.",
+  "query": "# Q1 — List all people and their skills.\n#\n# How it works:\n#   Each line in WHERE is a triple pattern: a triple with \"blanks\" (?variables).\n#   SPARQL finds every way to fill the blanks so that ALL patterns match the data.\n#   ?person must be a sg:Person, and the same ?person must have a ?skill;\n#   we then follow both nodes to their human-readable rdfs:label.\n#   One result row per (person, skill) pair, so Ada appears twice.\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?personName ?skillName\nWHERE {\n    ?person a sg:Person ;\n            rdfs:label ?personName ;\n            sg:hasSkill ?skill .\n    ?skill  rdfs:label ?skillName .\n}\nORDER BY ?personName ?skillName\n"
+ },
+ {
+  "file": "02_role_requirements.rq",
+  "title": "List all roles and the skills they require.",
+  "query": "# Q2 — List all roles and the skills they require.\n#\n# How it works:\n#   Same shape as Q1, but starting from roles and following sg:requiresSkill.\n#   OPTIONAL { ... } also lists who holds each role, without dropping roles\n#   that nobody holds: if the OPTIONAL part doesn't match, ?holderName is\n#   simply left empty instead of the whole row disappearing.\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?roleName ?skillName ?holderName\nWHERE {\n    ?role a sg:Role ;\n          rdfs:label ?roleName ;\n          sg:requiresSkill ?skill .\n    ?skill rdfs:label ?skillName .\n    OPTIONAL {\n        ?holder sg:hasRole ?role ;\n                rdfs:label ?holderName .\n    }\n}\nORDER BY ?roleName ?skillName\n"
+ },
+ {
+  "file": "03_skill_gap.rq",
+  "title": "Skill gap: skills a person is missing for their role.",
+  "query": "# Q3 — Skill gap: skills a person is missing for their role.\n#        Expected: Ben is missing SPARQL (Ada has everything she needs).\n#\n# How it works:\n#   1. Walk person -> role -> required skill.  That gives every skill the\n#      person SHOULD have.\n#   2. FILTER NOT EXISTS { ?person sg:hasSkill ?skill } throws away the rows\n#      where the person already HAS that skill.\n#   What's left is the gap. This is how SPARQL says \"A but not B\":\n#   graphs only store what is true, so we ask for a pattern that is absent.\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?personName ?roleName ?missingSkillName\nWHERE {\n    ?person a sg:Person ;\n            rdfs:label ?personName ;\n            sg:hasRole ?role .\n    ?role   rdfs:label ?roleName ;\n            sg:requiresSkill ?skill .\n    ?skill  rdfs:label ?missingSkillName .\n    FILTER NOT EXISTS { ?person sg:hasSkill ?skill }\n}\nORDER BY ?personName\n"
+ },
+ {
+  "file": "04_courses_for_gap.rq",
+  "title": "Courses that teach the skills a person is missing.",
+  "query": "# Q4 — Courses that teach the skills a person is missing.\n#        Expected: Ben -> SPARQL -> Intro to SPARQL.\n#\n# How it works:\n#   This is Q3 plus one more hop: ?course sg:teaches ?skill.\n#   Because ?skill is the same variable in both places, SPARQL only keeps\n#   courses that teach a skill from the gap. Joining on a shared variable\n#   is how you chain hops across the graph (like a JOIN in SQL).\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?personName ?missingSkillName ?courseName\nWHERE {\n    ?person a sg:Person ;\n            rdfs:label ?personName ;\n            sg:hasRole ?role .\n    ?role   sg:requiresSkill ?skill .\n    FILTER NOT EXISTS { ?person sg:hasSkill ?skill }\n\n    ?course a sg:Course ;\n            rdfs:label ?courseName ;\n            sg:teaches ?skill .\n    ?skill  rdfs:label ?missingSkillName .\n}\nORDER BY ?personName ?courseName\n"
+ },
+ {
+  "file": "05_shared_role_skills.rq",
+  "title": "Skills required by BOTH Data Engineer and Knowledge Engineer.",
+  "query": "# Q5 — Skills required by BOTH Data Engineer and Knowledge Engineer.\n#        Expected: Python. (In Phase 2 this returned no rows, which was also\n#        correct. In Phase 3 Python was added to Knowledge Engineer's skills.)\n#\n# How it works:\n#   Two patterns that both end in the SAME ?skill variable. A skill only\n#   matches if it is required by sg:DataEngineer AND by sg:KnowledgeEngineer,\n#   so this is an intersection. Here the subjects are fixed URIs rather than\n#   variables: you can mix constants and variables freely in a pattern.\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?skillName\nWHERE {\n    sg:DataEngineer      sg:requiresSkill ?skill .\n    sg:KnowledgeEngineer sg:requiresSkill ?skill .\n    ?skill rdfs:label ?skillName .\n}\nORDER BY ?skillName\n"
+ },
+ {
+  "file": "06_skill_count_per_role.rq",
+  "title": "How many skills each role requires.",
+  "query": "# Q6 — How many skills each role requires.\n#\n# How it works:\n#   The WHERE part produces one row per (role, skill) pair, just like Q2.\n#   GROUP BY ?roleName collapses those rows into one row per role, and\n#   COUNT(?skill) counts how many rows went into each group.\n#   (COUNT(...) AS ?numSkills) gives the computed column a name.\n#   Every selected variable must be grouped or aggregated.\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?roleName (COUNT(?skill) AS ?numSkills)\nWHERE {\n    ?role a sg:Role ;\n          rdfs:label ?roleName ;\n          sg:requiresSkill ?skill .\n}\nGROUP BY ?roleName\nORDER BY DESC(?numSkills) ?roleName\n"
+ },
+ {
+  "file": "07_learning_path.rq",
+  "title": "Learning path: prerequisites of a person's missing skills that they",
+  "query": "# Q7 — Learning path: prerequisites of a person's missing skills that they\n#        don't have yet.  Run this on the REASONED graph (Phase 3).\n#        Expected: Ben is missing SPARQL, and SPARQL requires SQL, which\n#        Ben also lacks. So SQL comes before SPARQL in his learning path.\n#\n# How it works:\n#   1. Find the skill gap exactly as in Q3 (?skill).\n#   2. Follow ?prereq sg:prerequisiteOf ?skill. On the raw data this only sees\n#      links we wrote by hand. After reasoning it also sees links derived\n#      through transitivity (Python -> RDF -> SPARQL) and through the inverse\n#      property sg:requires.\n#   3. FILTER NOT EXISTS again drops prerequisites the person already has.\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n\nSELECT ?personName ?missingSkillName ?learnFirstName\nWHERE {\n    ?person a sg:Person ;\n            rdfs:label ?personName ;\n            sg:hasRole ?role .\n    ?role   sg:requiresSkill ?skill .\n    FILTER NOT EXISTS { ?person sg:hasSkill ?skill }\n\n    ?prereq sg:prerequisiteOf ?skill .\n    FILTER NOT EXISTS { ?person sg:hasSkill ?prereq }\n\n    ?skill  rdfs:label ?missingSkillName .\n    ?prereq rdfs:label ?learnFirstName .\n}\nORDER BY ?personName ?learnFirstName\n"
+ },
+ {
+  "file": "08_esco_links.rq",
+  "title": "Which skills link to ESCO, the EU's skills classification?",
+  "query": "# Q8 — Which skills link to ESCO, the EU's skills classification?\n#\n# How it works:\n#   skos:exactMatch and skos:closeMatch point from our skill URIs to ESCO's.\n#   VALUES lists the two properties so one query covers both, and the\n#   ?match variable reports which one was used. This is linked data: our\n#   graph reuses someone else's identifiers instead of copying their data.\n\nPREFIX sg:   <http://example.org/skillgraph#>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\nPREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n\nSELECT ?skillName ?match ?esco\nWHERE {\n    VALUES ?match { skos:exactMatch skos:closeMatch }\n    ?skill a sg:Skill ;\n           rdfs:label ?skillName ;\n           ?match ?esco .\n}\nORDER BY ?match ?skillName\n"
+ }
+]
