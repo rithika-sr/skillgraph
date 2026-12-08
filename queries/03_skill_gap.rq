@@ -1,0 +1,25 @@
+# Q3 — Skill gap: skills a person is missing for their role.
+#        Expected: Ben is missing SPARQL (Ada has everything she needs).
+#
+# How it works:
+#   1. Walk person -> role -> required skill.  That gives every skill the
+#      person SHOULD have.
+#   2. FILTER NOT EXISTS { ?person sg:hasSkill ?skill } throws away the rows
+#      where the person already HAS that skill.
+#   What's left is the gap. This is how SPARQL says "A but not B":
+#   graphs only store what is true, so we ask for a pattern that is absent.
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?personName ?roleName ?missingSkillName
+WHERE {
+    ?person a sg:Person ;
+            rdfs:label ?personName ;
+            sg:hasRole ?role .
+    ?role   rdfs:label ?roleName ;
+            sg:requiresSkill ?skill .
+    ?skill  rdfs:label ?missingSkillName .
+    FILTER NOT EXISTS { ?person sg:hasSkill ?skill }
+}
+ORDER BY ?personName

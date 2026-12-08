@@ -1,0 +1,20 @@
+# Q6 — How many skills each role requires.
+#
+# How it works:
+#   The WHERE part produces one row per (role, skill) pair, just like Q2.
+#   GROUP BY ?roleName collapses those rows into one row per role, and
+#   COUNT(?skill) counts how many rows went into each group.
+#   (COUNT(...) AS ?numSkills) gives the computed column a name.
+#   Every selected variable must be grouped or aggregated.
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?roleName (COUNT(?skill) AS ?numSkills)
+WHERE {
+    ?role a sg:Role ;
+          rdfs:label ?roleName ;
+          sg:requiresSkill ?skill .
+}
+GROUP BY ?roleName
+ORDER BY DESC(?numSkills) ?roleName

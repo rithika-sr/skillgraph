@@ -1,0 +1,23 @@
+# Q2 — List all roles and the skills they require.
+#
+# How it works:
+#   Same shape as Q1, but starting from roles and following sg:requiresSkill.
+#   OPTIONAL { ... } also lists who holds each role, without dropping roles
+#   that nobody holds: if the OPTIONAL part doesn't match, ?holderName is
+#   simply left empty instead of the whole row disappearing.
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?roleName ?skillName ?holderName
+WHERE {
+    ?role a sg:Role ;
+          rdfs:label ?roleName ;
+          sg:requiresSkill ?skill .
+    ?skill rdfs:label ?skillName .
+    OPTIONAL {
+        ?holder sg:hasRole ?role ;
+                rdfs:label ?holderName .
+    }
+}
+ORDER BY ?roleName ?skillName

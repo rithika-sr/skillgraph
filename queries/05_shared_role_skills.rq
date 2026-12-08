@@ -1,0 +1,21 @@
+# Q5 — Skills required by BOTH Data Engineer and Knowledge Engineer.
+#        With the current data this returns NO rows: Data Engineer needs
+#        Python + SQL, Knowledge Engineer needs RDF + SPARQL. Empty is a
+#        correct answer, not an error.
+#
+# How it works:
+#   Two patterns that both end in the SAME ?skill variable. A skill only
+#   matches if it is required by sg:DataEngineer AND by sg:KnowledgeEngineer,
+#   so this is an intersection. Here the subjects are fixed URIs rather than
+#   variables: you can mix constants and variables freely in a pattern.
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?skillName
+WHERE {
+    sg:DataEngineer      sg:requiresSkill ?skill .
+    sg:KnowledgeEngineer sg:requiresSkill ?skill .
+    ?skill rdfs:label ?skillName .
+}
+ORDER BY ?skillName

@@ -1,0 +1,20 @@
+# Q1 — List all people and their skills.
+#
+# How it works:
+#   Each line in WHERE is a triple pattern: a triple with "blanks" (?variables).
+#   SPARQL finds every way to fill the blanks so that ALL patterns match the data.
+#   ?person must be a sg:Person, and the same ?person must have a ?skill;
+#   we then follow both nodes to their human-readable rdfs:label.
+#   One result row per (person, skill) pair, so Ada appears twice.
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?personName ?skillName
+WHERE {
+    ?person a sg:Person ;
+            rdfs:label ?personName ;
+            sg:hasSkill ?skill .
+    ?skill  rdfs:label ?skillName .
+}
+ORDER BY ?personName ?skillName

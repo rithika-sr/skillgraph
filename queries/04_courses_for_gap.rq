@@ -1,0 +1,26 @@
+# Q4 — Courses that teach the skills a person is missing.
+#        Expected: Ben -> SPARQL -> Intro to SPARQL.
+#
+# How it works:
+#   This is Q3 plus one more hop: ?course sg:teaches ?skill.
+#   Because ?skill is the same variable in both places, SPARQL only keeps
+#   courses that teach a skill from the gap. Joining on a shared variable
+#   is how you chain hops across the graph (like a JOIN in SQL).
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?personName ?missingSkillName ?courseName
+WHERE {
+    ?person a sg:Person ;
+            rdfs:label ?personName ;
+            sg:hasRole ?role .
+    ?role   sg:requiresSkill ?skill .
+    FILTER NOT EXISTS { ?person sg:hasSkill ?skill }
+
+    ?course a sg:Course ;
+            rdfs:label ?courseName ;
+            sg:teaches ?skill .
+    ?skill  rdfs:label ?missingSkillName .
+}
+ORDER BY ?personName ?courseName

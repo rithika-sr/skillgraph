@@ -26,8 +26,8 @@ pip install -r requirements.txt
 ## Roadmap
 
 - [x] **Phase 1** — Repo setup + a hand-written Turtle file (30 triples)
-- [ ] **Phase 2** — Load and query the graph with rdflib + SPARQL
-- [ ] Phase 3 — Define an ontology (classes, properties) with OWL
+- [x] **Phase 2** — Load and query the graph with rdflib + SPARQL
+- [ ] **Phase 3** — Define an ontology (classes, properties) with OWL
 - [ ] Phase 4 — Validate data with SHACL shapes
 - [ ] Phase 5 — Reasoning with owlready2
 - [ ] Phase 6 — Interactive visualization with pyvis
@@ -71,5 +71,46 @@ that *teaches* a skill. They are different kinds of things, so they get differen
 `sg:Course`) linked by `sg:teaches`. If courses were modelled as skills, "what skills does Ben have?"
 could return courses, and I couldn't cleanly ask "which courses teach the skills I'm missing?"
 
-**Coming up in Phase 2:** the data already contains a gap to query. Ben (RDF, Python) wants to be a
-Knowledge Engineer (needs RDF, SPARQL), so he is missing SPARQL, and `sg:IntroToSPARQL` teaches it.
+**This set up Phase 2:** the data already contained a gap to query. Ben (RDF, Python) is a Knowledge
+Engineer (needs RDF, SPARQL), so he is missing SPARQL, and `sg:IntroToSPARQL` teaches it.
+
+### Phase 2 — Querying the graph with SPARQL
+
+Six queries live in [`queries/`](queries/) as `.rq` files. Each one starts with a comment explaining what it
+asks and how it works. [`notebooks/02_sparql_queries.ipynb`](notebooks/02_sparql_queries.ipynb) loads the
+graph with rdflib, runs every query, and shows the results as pandas tables.
+
+| Query | Question | Result |
+|---|---|---|
+| [Q1](queries/01_people_skills.rq) | Who has which skills? | Ada: Python, SQL · Ben: Python, RDF |
+| [Q2](queries/02_role_requirements.rq) | What does each role require, and who holds it? | DE: Python, SQL (Ada) · KE: RDF, SPARQL (Ben) |
+| [Q3](queries/03_skill_gap.rq) | Which skills is each person missing for their role? | Ben → SPARQL |
+| [Q4](queries/04_courses_for_gap.rq) | Which courses teach those missing skills? | Ben → SPARQL → Intro to SPARQL |
+| [Q5](queries/05_shared_role_skills.rq) | Which skills do both roles require? | None (correct for this data) |
+| [Q6](queries/06_skill_count_per_role.rq) | How many skills does each role require? | 2 each |
+
+**Querying is pattern matching.** A SPARQL query is a triple pattern with blanks. `?person sg:hasSkill ?skill`
+means "find every triple with `sg:hasSkill` in the middle". `SELECT` picks which blanks to return, and
+`WHERE { ... }` holds the patterns that all have to match at once.
+
+**Shared variables are joins.** When the same variable appears in two patterns, both have to match the same
+node. Chaining patterns this way (person → role → skill → course) is how a query walks several hops
+across the graph, like a JOIN in SQL. Mixing a fixed URI with a variable (`sg:DataEngineer sg:requiresSkill
+?skill`) pins one end of the pattern.
+
+**Absence needs `FILTER NOT EXISTS`.** A graph only stores what is true; there is no triple that says "Ben does
+*not* have SPARQL". To find a gap, I list what a person *should* have, then drop the rows where
+`{ ?person sg:hasSkill ?skill }` exists.
+
+**`OPTIONAL` keeps rows that are partly missing.** Without it, a role nobody holds would disappear from Q2.
+With it, the row stays and the holder column is empty.
+
+**`GROUP BY` + `COUNT` aggregate rows.** The patterns first produce one row per (role, skill) pair;
+`GROUP BY ?roleName` collapses them into one row per role, and `COUNT(?skill) AS ?numSkills` counts them.
+
+**An empty result can be the right answer.** Q5 returns no rows because Data Engineer and Knowledge Engineer
+share no skills. That tells me something true about the data; it isn't a bug.
+
+**rdflib basics.** `Graph().parse("file.ttl")` loads the triples, and `g.query(text)` runs SPARQL. Each result
+row holds rdflib terms (`URIRef`, `Literal`), which `str()` converts to plain text. A value an `OPTIONAL`
+didn't match comes back as `None`.

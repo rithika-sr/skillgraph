@@ -3,3 +3,4 @@ owlready2>=0.46
 pyshacl>=0.26
 pyvis>=0.3.2
 jupyter
+pandas>=2.0
