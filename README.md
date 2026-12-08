@@ -1,37 +1,53 @@
 # SkillGraph
 
-**A knowledge graph of people, roles, skills and courses that uses OWL reasoning and SHACL validation to find a person's skill gap and recommend a course to close it.**
+**Pick anyone and any role, get their skill gap and learning path, or run SPARQL in your browser.**
+A knowledge graph of people, roles, skills and courses, built with RDF, OWL reasoning and SHACL validation.
 
-[![SkillGraph: interactive graph of people, roles, skills and courses](docs/skillgraph.png)](https://rithika-sr.github.io/skillgraph/skillgraph.html)
+**[▶ Open the SkillGraph Explorer](https://rithika-sr.github.io/skillgraph/)** · [classic view](https://rithika-sr.github.io/skillgraph/skillgraph.html)
 
-**[▶ Open the interactive graph](https://rithika-sr.github.io/skillgraph/skillgraph.html)**: hover over nodes and edges for details, drag to rearrange.
+[![Gap analysis in the SkillGraph Explorer: choosing a person and a target role highlights the missing skills, a learning path in prerequisite order, and courses](docs/demo.gif)](https://rithika-sr.github.io/skillgraph/)
 
 ## The headline demo
 
-Ben is a **Knowledge Engineer**. The role requires RDF, SPARQL and Python; Ben's profile shows RDF and Python.
+Choose **Ben** (a Knowledge Engineer) and the target role **AI Engineer**:
 
-1. A SPARQL query ([`03_skill_gap.rq`](queries/03_skill_gap.rq)) finds the gap: **Ben is missing SPARQL**.
-2. One more hop ([`04_courses_for_gap.rq`](queries/04_courses_for_gap.rq)) recommends a course: **Intro to SPARQL** teaches it.
-3. After OWL reasoning, a learning-path query ([`07_learning_path.rq`](queries/07_learning_path.rq)) adds that
-   SPARQL builds on SQL, so **Ben should learn SQL first**.
+1. **Skill gap.** The role requires 8 skills; Ben's profile shows 2 (Python, Git). The gap is the closed-world question
+   "required, but no `hasSkill`", the same pattern as [`03_skill_gap.rq`](queries/03_skill_gap.rq).
+2. **Learning path.** Each missing skill pulls in its unmet prerequisites through the OWL reasoner's *transitive*
+   `prerequisiteOf` links: Transformers needs PyTorch, which needs deep learning, which needs machine learning.
+   The 11 steps are put in **topological order**, so nothing appears before what it builds on.
+3. **Courses.** A greedy set cover picks **8 courses** that together teach every step.
 
-In the graph above, that path is the thick dark line: Ben → Knowledge Engineer → SPARQL ← Intro to SPARQL.
+Every person/role pair works, and the URL is shareable, e.g.
+[`#gap=Chloe,DataScientist`](https://rithika-sr.github.io/skillgraph/#gap=Chloe,DataScientist).
+The result is checked against an independent SPARQL calculation in [`src/check_explorer.py`](src/check_explorer.py).
+
+<table>
+<tr>
+<td width="50%"><a href="https://rithika-sr.github.io/skillgraph/"><img src="docs/explorer.png" alt="Explorer: gap analysis for Ben and the AI Engineer role, with the learning path laid out top to bottom"></a></td>
+<td width="50%"><a href="https://rithika-sr.github.io/skillgraph/"><img src="docs/sparql.png" alt="SPARQL console: an example query and its results table, running in the browser on Oxigraph"></a></td>
+</tr>
+<tr><td align="center">Gap analysis and learning path</td><td align="center">SPARQL console (Oxigraph in WebAssembly)</td></tr>
+</table>
 
 ## What this project shows
 
 | Topic | Where | In one line |
 |---|---|---|
-| **RDF modelling** | [`data/skillgraph.ttl`](data/skillgraph.ttl) | Facts as subject–predicate–object triples in Turtle, with URIs for things and literals for values |
-| **SPARQL** | [`queries/`](queries/), [notebook 02](notebooks/02_sparql_queries.ipynb) | Triple patterns, joins on shared variables, `FILTER NOT EXISTS`, `OPTIONAL`, `GROUP BY` |
-| **OWL ontology + reasoning** | [`ontology/skillgraph.owl.ttl`](ontology/skillgraph.owl.ttl), [notebook 03](notebooks/03_owl_reasoning.ipynb) | Class hierarchy, domain/range, transitive and inverse properties, a defined class the reasoner fills in, disjoint classes |
-| **SHACL validation** | [`ontology/skillgraph.shapes.ttl`](ontology/skillgraph.shapes.ttl), [notebook 04](notebooks/04_shacl_validation.ipynb) | Node and property shapes, cardinality, class and datatype checks, a SPARQL constraint, severities; tested against [deliberately broken data](data/broken_examples.ttl) |
+| **RDF modelling** | [`data/`](data/) | 515 hand-written triples: 52 skills, 10 roles, 26 courses, 6 fictional people, in Turtle |
+| **Linked data** | [`data/skillgraph_extended.ttl`](data/skillgraph_extended.ttl) | 12 skills link to [ESCO](https://esco.ec.europa.eu/), the EU skills classification, with `skos:exactMatch` or `skos:closeMatch` |
+| **SPARQL** | [`queries/`](queries/), [notebook 02](notebooks/02_sparql_queries.ipynb), the Explorer's console | Triple patterns, joins, `FILTER NOT EXISTS`, `OPTIONAL`, `GROUP BY`, `VALUES` |
+| **OWL ontology + reasoning** | [`ontology/skillgraph.owl.ttl`](ontology/skillgraph.owl.ttl), [notebook 03](notebooks/03_owl_reasoning.ipynb) | A skill hierarchy, domain/range, transitive and inverse properties, a defined class, disjoint classes; 25% of the Explorer's edges are inferred |
+| **SHACL validation** | [`ontology/skillgraph.shapes.ttl`](ontology/skillgraph.shapes.ttl), [notebook 04](notebooks/04_shacl_validation.ipynb) | Shapes with cardinality, class, datatype and SPARQL constraints, tested against [deliberately broken data](data/broken_examples.ttl) |
 | **HermiT vs owlrl** | [notebook 05](notebooks/05_owlready2_reasoning.ipynb) | A tableau OWL 2 DL reasoner vs a rule-based OWL 2 RL one: same answers here, different behaviour on contradictions and "or" |
-| **Open vs closed world** | notebooks 03–05 | OWL treats missing facts as unknown and infers; SHACL treats them as missing and reports. Reasoning before validating can both reveal and hide errors |
-| **Visualization** | [`src/visualize.py`](src/visualize.py), [notebook 06](notebooks/06_visualization.ipynb) | The reasoned graph filtered and styled with pyvis: inferred facts dashed, the skill gap highlighted |
+| **Open vs closed world** | notebooks 03–05, the Explorer's About tab | OWL infers from what's stated; SHACL and the gap analysis treat what's missing as missing |
+| **A checked data pipeline** | [`src/export.py`](src/export.py) | Reason, then refuse to publish if the data is inconsistent, fails SHACL or has a prerequisite cycle |
+| **Web app** | [`docs/index.html`](docs/index.html) | Vanilla JS, Cytoscape.js + fcose, Oxigraph (WebAssembly), light/dark, responsive; no build step, no server |
 
 **Stack:** Python · [rdflib](https://rdflib.readthedocs.io/) · [owlrl](https://owl-rl.readthedocs.io/) ·
 [owlready2](https://owlready2.readthedocs.io/) + HermiT · [pySHACL](https://github.com/RDFLib/pySHACL) ·
-[pyvis](https://pyvis.readthedocs.io/) · pandas · Jupyter
+[pyvis](https://pyvis.readthedocs.io/) · [Cytoscape.js](https://js.cytoscape.org/) · [Oxigraph](https://github.com/oxigraph/oxigraph) ·
+Playwright · Jupyter
 
 ## How to run
 
@@ -47,23 +63,36 @@ jupyter notebook notebooks/
 Open the notebooks in order. All of them are pure Python except **05**, which runs the HermiT reasoner and needs
 Java (for example `brew install openjdk` on macOS).
 
-To regenerate the interactive graph and its screenshot:
+**Rebuild the Explorer's data** after changing anything in `data/` or `ontology/`:
 
 ```bash
-python src/visualize.py                                              # writes docs/skillgraph.html
-pip install -r requirements-dev.txt && playwright install chromium   # once, for screenshots
-python src/screenshot.py                                             # writes docs/skillgraph.png
+python src/export.py          # reason, check, and write docs/data/
+```
+
+**Test the Explorer** in headless Chromium:
+
+```bash
+pip install -r requirements-dev.txt && playwright install chromium   # once
+python src/check_explorer.py                                         # against your local docs/
+python src/check_explorer.py --live --media                          # against GitHub Pages, and refresh the screenshots and GIF
+```
+
+To try the Explorer locally, serve the folder (it loads its data with `fetch`, which browsers block for `file://` pages):
+
+```bash
+python -m http.server --directory docs 8000
 ```
 
 ## Project layout
 
 ```
-data/        RDF data (Turtle): the real graph and deliberately broken examples
+data/        RDF data (Turtle): the core teaching graph, the extended Explorer dataset, and deliberately broken examples
 ontology/    OWL ontology (the schema) and SHACL shapes (the validation rules)
-queries/     SPARQL queries (.rq), each with a comment explaining it
+queries/     SPARQL queries (.rq), each with a comment explaining it; also the Explorer's example queries
 notebooks/   One notebook per phase, with outputs saved
-src/         visualize.py (builds the pyvis graph) and screenshot.py
-docs/        The interactive graph and screenshot, published with GitHub Pages
+src/         export.py (data for the Explorer), check_explorer.py (browser tests + media),
+             visualize.py and screenshot.py (the classic pyvis view)
+docs/        GitHub Pages: the Explorer (index.html), its data (data/), the classic view, screenshots
 ```
 
 ## Roadmap
@@ -74,6 +103,7 @@ docs/        The interactive graph and screenshot, published with GitHub Pages
 - [x] **Phase 4** — Validate data with SHACL shapes
 - [x] **Phase 5** — Reasoning with owlready2 and HermiT, plus disjointness
 - [x] **Phase 6** — Interactive visualization with pyvis, and a recruiter-friendly README
+- [x] **Phase 7** — The SkillGraph Explorer: a richer dataset with ESCO links, a checked export step, and a single-page app with gap analysis and in-browser SPARQL
 
 ## What I learned
 
@@ -340,3 +370,48 @@ and the class's `rdfs:comment`. Hovering an edge shows the property's comment an
 - pyvis's `font_color` option silently overwrote per-node fonts.
 - White label backgrounds stop edges from crossing out text.
 - A fixed layout seed makes the screenshot reproducible.
+
+### Phase 7 — The SkillGraph Explorer
+
+[`data/skillgraph_extended.ttl`](data/skillgraph_extended.ttl) adds 52 skills, 10 roles, 26 courses and 6 people on top of the
+untouched core file. [`src/export.py`](src/export.py) reasons over everything and writes the browser's data.
+[`docs/index.html`](docs/index.html) is the Explorer, and [`src/check_explorer.py`](src/check_explorer.py) tests it in headless Chromium.
+
+**Let the reasoner do the typing.** Each new skill is typed with only its most specific class (PyTorch is a
+`DeepLearningSkill`). `DeepLearningSkill ⊑ MachineLearningSkill ⊑ Skill` does the rest: the Explorer shows 66 inferred types.
+Prerequisites are written only between direct neighbours, and transitivity adds 74 more links.
+
+**Linked data means reusing identifiers, carefully.** Twelve skills point at ESCO URIs, all looked up in the ESCO API.
+I used `skos:exactMatch` only where ESCO's concept means the same thing, and `skos:closeMatch` where it's near
+("utilise machine learning" vs my "Machine learning"). The lookup also caught a trap: ESCO's "SPARK" is a Java web
+framework, not Apache Spark, so it isn't linked. The SKOS properties are declared as annotation properties, which keeps
+the ontology in OWL 2 DL.
+
+**Make the pipeline refuse bad data.** `export.py` applies Phase 4 and 5's lessons as gates: it stops if owlrl finds a
+contradiction, if SHACL fails, or if a prerequisite chain loops back on itself. A cycle would show up as a skill that is
+its own prerequisite once transitivity runs. Notebooks 04 and 05 now also check the full dataset, and HermiT agrees it's consistent.
+
+**Gap analysis is graph algorithms on top of semantics.** Missing skills are a closed-world set difference.
+Prerequisites come from the reasoner's transitive closure. The learning path is a topological sort (Kahn's algorithm) over
+written prerequisite links, ties broken alphabetically. Course recommendations are a greedy set cover. The check script
+recomputes each gap with an independent SPARQL query and verifies that every prerequisite comes before the skill it unlocks.
+
+**SPARQL in the browser.** Oxigraph compiled to WebAssembly loads the exported Turtle (876 triples, OWL bookkeeping removed)
+and runs the repo's own `.rq` files, the same queries as notebook 02. On the bigger dataset Query 2's `OPTIONAL` finally
+matters: AI Engineer has no holder, and the row stays with an empty column instead of disappearing.
+
+**Design decisions for a readable graph:**
+- *Hue is for skill areas only.* With 11 categories, a colour-blind-safe palette (8 hues, validated in light and dark mode)
+  can't cover them all. So the 8 skill areas get the hues, deep learning and LLM skills share their parent's machine-learning
+  colour, and people, roles and courses get neutral tones with their own shapes.
+- *Semantic zoom.* People and roles are labelled at the overview zoom. Skill and course labels appear as you zoom in, and hovering any node shows its name.
+- *A task-specific layout for the task view.* The overview uses fcose, seeded so it's identical on every load and laid out
+  on written edges only, so toggling inferred facts never moves a node. Gap analysis hides everything else and lays the
+  relevant nodes out top to bottom in prerequisite order, with held skills on the left and courses on the right.
+- *Meaning without colour.* In the gap view, borders carry the meaning (dashed = missing and required, dotted = missing
+  prerequisite, solid = already held), steps are numbered, and the side panel repeats everything as text.
+- *Edge labels only on hover or selection*, and node size by number of hand-written connections.
+
+**Test the real thing.** The check script runs the same assertions against a local copy (served through Playwright,
+no server needed) and the live GitHub Pages URL: all nodes render, the gaps match SPARQL, the console runs queries in
+Oxigraph, dark mode and a 390px mobile layout work, and there are no console errors.
