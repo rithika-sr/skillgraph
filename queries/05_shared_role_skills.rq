@@ -1,7 +1,6 @@
 # Q5 — Skills required by BOTH Data Engineer and Knowledge Engineer.
-#        With the current data this returns NO rows: Data Engineer needs
-#        Python + SQL, Knowledge Engineer needs RDF + SPARQL. Empty is a
-#        correct answer, not an error.
+#        Expected: Python. (In Phase 2 this returned no rows, which was also
+#        correct. In Phase 3 Python was added to Knowledge Engineer's skills.)
 #
 # How it works:
 #   Two patterns that both end in the SAME ?skill variable. A skill only

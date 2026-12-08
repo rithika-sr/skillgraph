@@ -55,3 +55,27 @@ sg:KnowledgeEngineer a sg:Role ;
 sg:IntroToSPARQL a sg:Course ;
     rdfs:label "Intro to SPARQL" ;
     sg:teaches sg:SPARQL .
+
+# ====================================================================
+# Phase 3 enrichment: gives the reasoner something to work with.
+# Everything above this line is unchanged.
+# ====================================================================
+
+# Put each skill into a subclass of sg:Skill (SPARQL is both kinds).
+sg:Python a sg:ProgrammingSkill .
+sg:SQL    a sg:QuerySkill .
+sg:RDF    a sg:SemanticWebSkill .
+sg:SPARQL a sg:QuerySkill , sg:SemanticWebSkill .
+
+# Learning order. Together with "SPARQL requires RDF" above, the reasoner
+# derives the full chain Python -> RDF -> SPARQL.
+sg:Python sg:prerequisiteOf sg:RDF .
+sg:SQL    sg:prerequisiteOf sg:SPARQL .
+
+# Knowledge engineers also script in Python.
+sg:KnowledgeEngineer sg:requiresSkill sg:Python .
+
+# A second course. Deliberately NOT typed as sg:Course: the reasoner should
+# work that out from the domain of sg:teaches.
+sg:RDFFundamentals rdfs:label "RDF Fundamentals" ;
+    sg:teaches sg:RDF .

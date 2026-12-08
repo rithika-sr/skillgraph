@@ -1,0 +1,31 @@
+# Q7 — Learning path: prerequisites of a person's missing skills that they
+#        don't have yet.  Run this on the REASONED graph (Phase 3).
+#        Expected: Ben is missing SPARQL, and SPARQL requires SQL, which
+#        Ben also lacks. So SQL comes before SPARQL in his learning path.
+#
+# How it works:
+#   1. Find the skill gap exactly as in Q3 (?skill).
+#   2. Follow ?prereq sg:prerequisiteOf ?skill. On the raw data this only sees
+#      links we wrote by hand. After reasoning it also sees links derived
+#      through transitivity (Python -> RDF -> SPARQL) and through the inverse
+#      property sg:requires.
+#   3. FILTER NOT EXISTS again drops prerequisites the person already has.
+
+PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?personName ?missingSkillName ?learnFirstName
+WHERE {
+    ?person a sg:Person ;
+            rdfs:label ?personName ;
+            sg:hasRole ?role .
+    ?role   sg:requiresSkill ?skill .
+    FILTER NOT EXISTS { ?person sg:hasSkill ?skill }
+
+    ?prereq sg:prerequisiteOf ?skill .
+    FILTER NOT EXISTS { ?person sg:hasSkill ?prereq }
+
+    ?skill  rdfs:label ?missingSkillName .
+    ?prereq rdfs:label ?learnFirstName .
+}
+ORDER BY ?personName ?learnFirstName

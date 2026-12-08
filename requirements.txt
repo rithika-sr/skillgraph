@@ -4,3 +4,4 @@ pyshacl>=0.26
 pyvis>=0.3.2
 jupyter
 pandas>=2.0
+owlrl>=7.0

@@ -27,8 +27,8 @@ pip install -r requirements.txt
 
 - [x] **Phase 1** — Repo setup + a hand-written Turtle file (30 triples)
 - [x] **Phase 2** — Load and query the graph with rdflib + SPARQL
-- [ ] **Phase 3** — Define an ontology (classes, properties) with OWL
-- [ ] Phase 4 — Validate data with SHACL shapes
+- [x] **Phase 3** — Define an ontology (classes, properties) with OWL and run a reasoner
+- [ ] **Phase 4** — Validate data with SHACL shapes
 - [ ] Phase 5 — Reasoning with owlready2
 - [ ] Phase 6 — Interactive visualization with pyvis
 
@@ -83,11 +83,13 @@ graph with rdflib, runs every query, and shows the results as pandas tables.
 | Query | Question | Result |
 |---|---|---|
 | [Q1](queries/01_people_skills.rq) | Who has which skills? | Ada: Python, SQL · Ben: Python, RDF |
-| [Q2](queries/02_role_requirements.rq) | What does each role require, and who holds it? | DE: Python, SQL (Ada) · KE: RDF, SPARQL (Ben) |
+| [Q2](queries/02_role_requirements.rq) | What does each role require, and who holds it? | DE: Python, SQL (Ada) · KE: Python, RDF, SPARQL (Ben) ¹ |
 | [Q3](queries/03_skill_gap.rq) | Which skills is each person missing for their role? | Ben → SPARQL |
 | [Q4](queries/04_courses_for_gap.rq) | Which courses teach those missing skills? | Ben → SPARQL → Intro to SPARQL |
-| [Q5](queries/05_shared_role_skills.rq) | Which skills do both roles require? | None (correct for this data) |
-| [Q6](queries/06_skill_count_per_role.rq) | How many skills does each role require? | 2 each |
+| [Q5](queries/05_shared_role_skills.rq) | Which skills do both roles require? | Python ¹ (no rows in Phase 2, which was correct then) |
+| [Q6](queries/06_skill_count_per_role.rq) | How many skills does each role require? | KE 3, DE 2 ¹ |
+
+¹ Updated in Phase 3, when Python was added to Knowledge Engineer's required skills.
 
 **Querying is pattern matching.** A SPARQL query is a triple pattern with blanks. `?person sg:hasSkill ?skill`
 means "find every triple with `sg:hasSkill` in the middle". `SELECT` picks which blanks to return, and
@@ -108,9 +110,62 @@ With it, the row stays and the holder column is empty.
 **`GROUP BY` + `COUNT` aggregate rows.** The patterns first produce one row per (role, skill) pair;
 `GROUP BY ?roleName` collapses them into one row per role, and `COUNT(?skill) AS ?numSkills` counts them.
 
-**An empty result can be the right answer.** Q5 returns no rows because Data Engineer and Knowledge Engineer
-share no skills. That tells me something true about the data; it isn't a bug.
+**An empty result can be the right answer.** In Phase 2, Q5 returned no rows because Data Engineer and
+Knowledge Engineer shared no skills. That told me something true about the data; it wasn't a bug.
 
 **rdflib basics.** `Graph().parse("file.ttl")` loads the triples, and `g.query(text)` runs SPARQL. Each result
 row holds rdflib terms (`URIRef`, `Literal`), which `str()` converts to plain text. A value an `OPTIONAL`
 didn't match comes back as `None`.
+
+### Phase 3 — An OWL ontology and a reasoner
+
+[`ontology/skillgraph.owl.ttl`](ontology/skillgraph.owl.ttl) defines the schema: 8 classes and 6 object
+properties, each with an `rdfs:label` and `rdfs:comment`. [`notebooks/03_owl_reasoning.ipynb`](notebooks/03_owl_reasoning.ipynb)
+inspects it with owlready2, runs the owlrl reasoner over ontology + data, and compares the graph before and after.
+The data file got a small, clearly marked enrichment (skill subclasses, prerequisite links, Python for
+Knowledge Engineer, and an untyped course) so the reasoner has something to show.
+
+**Schema vs facts (TBox vs ABox).** The ontology describes *kinds* of things and the rules connecting them
+("`hasSkill` links a Person to a Skill"). The data describes *specific* things ("Ben has RDF"). Keeping them in
+separate files means the same schema can check and enrich any dataset.
+
+**Classes vs individuals.** `Person` and `SemanticWebSkill` are classes (categories); `Ben` and `RDF` are
+individuals (members). `rdfs:subClassOf` builds a hierarchy: every `SemanticWebSkill` is also a `Skill`.
+
+**RDFS vs OWL.** RDFS gives the basics: classes, subclasses, domain and range. OWL builds on it with richer
+rules: transitive and inverse properties, `someValuesFrom` restrictions, and class definitions using
+`equivalentClass`. More rules mean more facts a reasoner can derive.
+
+**What the reasoner derived from 112 written triples** (it added 279, mostly OWL bookkeeping):
+
+| Rule | We wrote | Reasoner added |
+|---|---|---|
+| Defined class: `SemanticWebRole ≡ Role ⊓ ∃requiresSkill.SemanticWebSkill` | no members | Knowledge Engineer is a `SemanticWebRole`; `SemanticWebRole ⊑ Role` |
+| `prerequisiteOf` is transitive | Python → RDF, SQL → SPARQL | Python → SPARQL |
+| `requires` is the inverse of `prerequisiteOf` | SPARQL requires RDF | RDF → SPARQL, and the reverse of every link |
+| Domain of `teaches` is `Course` | RDF Fundamentals teaches RDF (no type) | RDF Fundamentals is a `Course` |
+| Subclass + domain/range | (8 `Person`/`Role`/`Skill` types deleted on purpose) | all 8 recovered |
+
+**Domain and range are inference rules, not checks.** Saying `teaches` has domain `Course` doesn't reject a
+non-course that teaches something; it *concludes* that it is a course. Checking data against rules is a job for
+SHACL (Phase 4).
+
+**Defined classes classify for you.** Because `SemanticWebRole` uses `owl:equivalentClass`, its condition is both
+necessary and sufficient, so any role that meets it is put in the class automatically. With `rdfs:subClassOf`
+instead, the reasoner could only go the other way (members of the class must meet the condition).
+
+**Open-world assumption.** For a reasoner, a fact that isn't stated is *unknown*, not false. It never concludes
+"Data Engineer is not a Semantic Web role" or "Ben doesn't know SPARQL", only that nobody said so. My Phase 2
+skill-gap query uses `FILTER NOT EXISTS`, which is a *closed-world* question ("not recorded" = "missing"). That's the
+right tool for a gap report, as long as the result reads as "skills Ben's profile doesn't show".
+
+**Inference changes what queries can see.** [`queries/07_learning_path.rq`](queries/07_learning_path.rq) finds the
+prerequisites of a person's missing skills that they don't have yet. On the raw data it only sees prerequisite links
+written by hand; after reasoning it also sees the transitive and inverse ones. For Ben the answer is the same either
+way: learn SQL before SPARQL.
+
+**Reasoners and Java.** owlready2's built-in reasoners (HermiT, Pellet) need Java. I used **owlrl**, a pure-Python
+reasoner for the OWL 2 RL profile. OWL 2 RL is a subset of OWL that can be run as forward-chaining rules: it applies
+rules until no new triples appear. It covers everything this ontology uses. HermiT supports all of OWL 2 DL, so it can
+handle definitions that rules can't express.
+

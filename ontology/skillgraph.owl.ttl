@@ -1,0 +1,117 @@
+# SkillGraph ontology (Phase 3)
+#
+# The data file (data/skillgraph.ttl) says WHAT is true about specific things:
+# "Ben has the skill RDF". This file is the SCHEMA: what kinds of things exist,
+# how properties connect them, and rules a reasoner can use to derive new facts.
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/skillgraph> a owl:Ontology ;
+    rdfs:label "SkillGraph ontology" ;
+    rdfs:comment "Schema for people, the skills they have, the roles they hold, the skills roles require, and the courses that teach skills." .
+
+# =====================================================================
+# Classes
+# =====================================================================
+
+sg:Person a owl:Class ;
+    rdfs:label "Person" ;
+    rdfs:comment "A human being who can have skills and hold roles." .
+
+sg:Role a owl:Class ;
+    rdfs:label "Role" ;
+    rdfs:comment "A job or position that requires a set of skills." .
+
+sg:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    rdfs:comment "An ability a person can have and a role can require." .
+
+sg:Course a owl:Class ;
+    rdfs:label "Course" ;
+    rdfs:comment "A learning resource that teaches one or more skills." .
+
+# ---- Skill hierarchy: every member of a subclass is also a Skill ----
+
+sg:ProgrammingSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Programming skill" ;
+    rdfs:comment "A skill in a general-purpose programming language." .
+
+sg:QuerySkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Query skill" ;
+    rdfs:comment "A skill in a language for querying data." .
+
+sg:SemanticWebSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Semantic Web skill" ;
+    rdfs:comment "A skill in a Semantic Web standard such as RDF, SPARQL, OWL or SHACL." .
+
+# ---- A DEFINED class: membership is worked out by the reasoner ----
+# "A SemanticWebRole is exactly a Role that requires at least one SemanticWebSkill."
+# owl:equivalentClass makes this a definition (necessary AND sufficient),
+# so any Role meeting the condition is classified into it automatically.
+
+sg:SemanticWebRole a owl:Class ;
+    rdfs:label "Semantic Web role" ;
+    rdfs:comment "Defined class: any role that requires at least one Semantic Web skill. Never asserted by hand; the reasoner fills it in." ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            sg:Role
+            [ a owl:Restriction ;
+              owl:onProperty sg:requiresSkill ;
+              owl:someValuesFrom sg:SemanticWebSkill ]
+        )
+    ] .
+
+# =====================================================================
+# Object properties (link a thing to another thing)
+# domain = the class of the subject, range = the class of the object
+# =====================================================================
+
+sg:hasSkill a owl:ObjectProperty ;
+    rdfs:domain sg:Person ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "has skill" ;
+    rdfs:comment "Links a person to a skill they have." .
+
+sg:hasRole a owl:ObjectProperty ;
+    rdfs:domain sg:Person ;
+    rdfs:range  sg:Role ;
+    rdfs:label "has role" ;
+    rdfs:comment "Links a person to a role they hold." .
+
+sg:requiresSkill a owl:ObjectProperty ;
+    rdfs:domain sg:Role ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "requires skill" ;
+    rdfs:comment "Links a role to a skill needed to perform it." .
+
+sg:teaches a owl:ObjectProperty ;
+    rdfs:domain sg:Course ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "teaches" ;
+    rdfs:comment "Links a course to a skill it teaches." .
+
+# ---- Transitive: if A prerequisiteOf B and B prerequisiteOf C, then A prerequisiteOf C ----
+
+sg:prerequisiteOf a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain sg:Skill ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "prerequisite of" ;
+    rdfs:comment "Links a skill to a skill that builds on it: learn the subject before the object. Transitive." .
+
+# ---- Inverse: the same relationship read the other way round ----
+# sg:requires was used in Phase 1 ("SPARQL requires RDF"). Declaring it the
+# inverse of prerequisiteOf lets the reasoner derive "RDF prerequisiteOf SPARQL".
+
+sg:requires a owl:ObjectProperty ;
+    owl:inverseOf sg:prerequisiteOf ;
+    rdfs:domain sg:Skill ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "requires" ;
+    rdfs:comment "Links a skill to a skill you need to learn first. Inverse of prerequisiteOf." .
