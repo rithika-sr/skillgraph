@@ -3,7 +3,7 @@
   "generated": "2026-12-07",
   "source": "https://github.com/rithika-sr/skillgraph",
   "nodes": 94,
-  "edges": 295,
+  "edges": 296,
   "inferredEdges": 74,
   "inferredTypes": 66,
   "counts": {
@@ -12,8 +12,8 @@
    "Course": 26,
    "Skill": 52
   },
-  "writtenTriples": 514,
-  "reasonedTriples": 1591
+  "writtenTriples": 515,
+  "reasonedTriples": 1593
  },
  "areas": [
   "ProgrammingSkill",
@@ -3684,6 +3684,12 @@
    "target": "ApacheSpark",
    "property": "prerequisiteOf",
    "inferred": true
+  },
+  {
+   "source": "SQL",
+   "target": "Cypher",
+   "property": "prerequisiteOf",
+   "inferred": false
   },
   {
    "source": "SQL",

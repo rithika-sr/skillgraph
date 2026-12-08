@@ -172,7 +172,7 @@ sg:Embeddings sg:prerequisiteOf sg:RAG .
 sg:PromptEngineering sg:prerequisiteOf sg:RAG , sg:LLMAgents .
 sg:RAG sg:prerequisiteOf sg:LLMAgents .
 
-sg:SQL sg:prerequisiteOf sg:DataModeling , sg:ETL .
+sg:SQL sg:prerequisiteOf sg:DataModeling , sg:ETL , sg:Cypher .
 sg:DataModeling sg:prerequisiteOf sg:DataWarehousing , sg:NoSQL , sg:DAX .
 sg:DataWarehousing sg:prerequisiteOf sg:Dbt .
 sg:ETL sg:prerequisiteOf sg:ApacheAirflow , sg:ApacheSpark , sg:Kafka .

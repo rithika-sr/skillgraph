@@ -1,12 +1,1040 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>SkillGraph</title>
-  <meta http-equiv="refresh" content="0; url=skillgraph.html">
-  <link rel="canonical" href="skillgraph.html">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SkillGraph Explorer</title>
+<meta name="description" content="Explore a knowledge graph of people, roles, skills and courses: skill-gap analysis, learning paths and in-browser SPARQL.">
+<meta name="color-scheme" content="light dark">
+<script>
+  // Apply the saved or system theme before first paint, so the page never flashes the wrong colours.
+  (function () {
+    var saved = localStorage.getItem("sg-theme");
+    var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+  })();
+</script>
+<style>
+  :root {
+    --bg: #f6f6f4; --surface: #ffffff; --surface-2: #f0f0ee; --border: #e2e2df;
+    --text: #1a1a1a; --text-2: #5c5c5c; --text-3: #8a8a8a;
+    --accent: #1a1a1a; --focus: #2370cd;
+    --edge: #b9b9b6; --edge-inferred: #c9c9c6;
+    --person: #2b2b2b; --role-fill: #ffffff; --role-border: #2b2b2b; --course: #a8a8a4;
+    --c1: #257de0; --c2: #f47230; --c3: #00b894; --c4: #f2a600; --c5: #ee7fac; --c6: #008a17; --c7: #6a4ce2; --c8: #ec4647;
+    --shadow: 0 1px 2px rgba(0,0,0,.05), 0 4px 16px rgba(0,0,0,.05);
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  :root[data-theme="dark"] {
+    --bg: #111111; --surface: #191919; --surface-2: #222222; --border: #2e2e2e;
+    --text: #ececec; --text-2: #a8a8a8; --text-3: #7a7a7a;
+    --accent: #ececec; --focus: #6aabf1;
+    --edge: #4a4a4a; --edge-inferred: #5a5a5a;
+    --person: #e6e6e6; --role-fill: #191919; --role-border: #e6e6e6; --course: #7a7a77;
+    --c1: #338ced; --c2: #e76624; --c3: #00a888; --c4: #d28e05; --c5: #e24d8b; --c6: #0aac23; --c7: #9887ef; --c8: #eb6263;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 4px 16px rgba(0,0,0,.3);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+  a { color: inherit; }
+  button, select, input, textarea { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding: 12px 20px;
+           background: var(--surface); border-bottom: 1px solid var(--border); }
+  .brand { display: flex; flex-direction: column; min-width: 0; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: -.01em; }
+  .brand p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+  .stats { display: flex; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+  .stat { background: var(--surface-2); border: 1px solid var(--border); border-radius: 999px; padding: 3px 11px; font-size: 12.5px; white-space: nowrap; }
+  .stat b { font-variant-numeric: tabular-nums; }
+  .header-actions { display: flex; gap: 8px; align-items: center; }
+  .icon-btn, .btn { border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 6px 10px; cursor: pointer; text-decoration: none; font-size: 13px; }
+  .icon-btn:hover, .btn:hover { background: var(--surface-2); }
+  .btn.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+  .btn.primary:hover { opacity: .9; }
+
+  /* ---------- tabs ---------- */
+  nav.tabs { display: flex; gap: 4px; padding: 0 20px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  nav.tabs button { border: 0; background: none; padding: 10px 12px; cursor: pointer; color: var(--text-2); border-bottom: 2px solid transparent; }
+  nav.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+  main { flex: 1; min-height: 0; }
+  .view { height: 100%; }
+  .view[hidden] { display: none; }
+
+  /* ---------- explorer layout ---------- */
+  #explorer { display: grid; grid-template-columns: 300px 1fr 320px; gap: 12px; padding: 12px; height: 100%; min-height: 560px; }
+  .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: auto; }
+  .panel section { padding: 14px 16px; border-bottom: 1px solid var(--border); }
+  .panel section:last-child { border-bottom: 0; }
+  .panel h2 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-2); margin: 0 0 10px; }
+  .panel h3 { font-size: 16px; margin: 0 0 4px; }
+  #graph-wrap { position: relative; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; min-height: 420px; }
+  #cy { position: absolute; inset: 0; }
+  .graph-tools { position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; z-index: 5; }
+  .graph-hint { position: absolute; left: 12px; bottom: 10px; color: var(--text-3); font-size: 12px; z-index: 5; pointer-events: none; }
+  .loading { position: absolute; inset: 0; display: grid; place-items: center; color: var(--text-2); z-index: 4; }
+
+  /* ---------- controls ---------- */
+  .field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; }
+  .field label { font-size: 12.5px; color: var(--text-2); }
+  input[type="search"], select, textarea { width: 100%; padding: 7px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); }
+  .search-results { list-style: none; margin: 6px 0 0; padding: 0; max-height: 180px; overflow: auto; }
+  .search-results button { width: 100%; text-align: left; border: 0; background: none; padding: 5px 6px; border-radius: 6px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+  .search-results button:hover { background: var(--surface-2); }
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; }
+  .filters label, .toggle { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+  .toggle { margin-top: 10px; }
+  .muted { color: var(--text-2); font-size: 12.5px; }
+  .small { font-size: 12px; color: var(--text-3); }
+
+  /* swatches: shape + colour, so identity never rests on colour alone */
+  .sw { flex: 0 0 auto; display: inline-block; width: 12px; height: 12px; }
+  .sw.skill { width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-bottom: 12px solid var(--c); }
+  .sw.person { border-radius: 50%; background: var(--person); }
+  .sw.role { transform: rotate(45deg) scale(.82); background: var(--role-fill); border: 2px solid var(--role-border); }
+  .sw.course { border-radius: 3px; background: var(--course); }
+
+  /* ---------- gap analysis ---------- */
+  .gap-summary { margin: 10px 0 6px; }
+  .meter { height: 8px; background: var(--surface-2); border-radius: 999px; overflow: hidden; margin: 6px 0 4px; border: 1px solid var(--border); }
+  .meter > span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0; }
+  .chip { display: inline-flex; gap: 6px; align-items: center; border: 1px solid var(--border); background: var(--surface-2); border-radius: 999px; padding: 2px 9px; font-size: 12.5px; cursor: pointer; }
+  .chip:hover { border-color: var(--text-3); }
+  ol.path { margin: 8px 0; padding: 0; list-style: none; counter-reset: step; }
+  ol.path li { position: relative; padding: 6px 0 8px 34px; border-left: 2px solid var(--border); margin-left: 11px; }
+  ol.path li:last-child { border-left-color: transparent; }
+  ol.path li::before { counter-increment: step; content: counter(step); position: absolute; left: -12px; top: 4px; width: 22px; height: 22px; border-radius: 50%;
+                       background: var(--surface); border: 2px dashed var(--accent); display: grid; place-items: center; font-size: 11.5px; font-weight: 700; }
+  ol.path li.prereq::before { border-style: dotted; }
+  ol.path .skill-name { font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-decoration-color: var(--border); text-underline-offset: 3px; }
+  ol.path .why { color: var(--text-2); font-size: 12.5px; }
+  ol.path .courses { font-size: 12.5px; margin-top: 2px; }
+  .course-list { margin: 6px 0 0; padding-left: 18px; }
+  .gap-legend { display: grid; gap: 4px; margin-top: 8px; font-size: 12px; color: var(--text-2); }
+  .gap-legend span.k { display: inline-block; width: 14px; height: 14px; border-radius: 50%; vertical-align: -3px; margin-right: 6px; border: 2.5px solid var(--accent); }
+  .gap-legend span.k.missing { border-style: dashed; }
+  .gap-legend span.k.prereq { border-style: dotted; }
+  .ready { padding: 8px 10px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface-2); }
+
+  /* ---------- detail ---------- */
+  .kind { display: inline-flex; gap: 6px; align-items: center; font-size: 12.5px; color: var(--text-2); margin-bottom: 6px; }
+  .types { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 3px; }
+  .types li { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; }
+  .tag { font-size: 11px; border-radius: 4px; padding: 0 6px; border: 1px solid var(--border); color: var(--text-2); white-space: nowrap; }
+  .tag.inferred { border-style: dashed; }
+  .neighbours h4 { margin: 10px 0 4px; font-size: 12.5px; color: var(--text-2); font-weight: 600; }
+  .esco { display: inline-flex; gap: 6px; align-items: center; margin: 4px 0; }
+
+  /* ---------- SPARQL console ---------- */
+  #sparql { display: grid; grid-template-columns: 300px 1fr; gap: 12px; padding: 12px; height: 100%; }
+  #sparql .panel section { padding: 12px 14px; }
+  .examples { display: grid; gap: 6px; }
+  .examples button { text-align: left; border: 1px solid var(--border); background: var(--surface); border-radius: 8px; padding: 7px 9px; cursor: pointer; font-size: 13px; }
+  .examples button:hover { background: var(--surface-2); }
+  .examples button small { display: block; color: var(--text-3); font-family: var(--mono); font-size: 11px; }
+  .console { display: flex; flex-direction: column; min-height: 0; }
+  #query { font-family: var(--mono); font-size: 12.5px; line-height: 1.5; min-height: 230px; resize: vertical; tab-size: 4; }
+  .console-bar { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+  #results-wrap { flex: 1; min-height: 160px; overflow: auto; border: 1px solid var(--border); border-radius: 8px; }
+  table.results { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.results th, table.results td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  table.results th { position: sticky; top: 0; background: var(--surface-2); font-weight: 600; font-family: var(--mono); font-size: 12px; }
+  table.results td.num { font-variant-numeric: tabular-nums; }
+  .iri { font-family: var(--mono); font-size: 12px; }
+  .error { color: var(--c8); white-space: pre-wrap; font-family: var(--mono); font-size: 12.5px; padding: 10px; }
+
+  /* ---------- about ---------- */
+  #about { overflow: auto; padding: 24px 20px 48px; }
+  .prose { max-width: 760px; margin: 0 auto; }
+  .prose h2 { margin-top: 28px; font-size: 20px; }
+  .prose p, .prose li { color: var(--text); }
+  .prose code { font-family: var(--mono); font-size: 12.5px; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+  .prose table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  .prose th, .prose td { border-bottom: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px) {
+    #explorer { grid-template-columns: 280px 1fr; height: auto; }
+    #graph-wrap { min-height: 70vh; }
+    #detail { grid-column: 1 / -1; }
+  }
+  @media (max-width: 760px) {
+    header { padding: 10px 14px; }
+    .stats { margin-left: 0; }
+    nav.tabs { padding: 0 8px; overflow-x: auto; }
+    #explorer, #sparql { grid-template-columns: 1fr; padding: 8px; }
+    #graph-wrap { min-height: 62vh; order: -1; }
+    #detail { grid-column: auto; }
+    .graph-hint { display: none; }
+  }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape@3.35.0/dist/cytoscape.min.js" integrity="sha384-kp3V5E6ICGTVK17un/PMnK9szzrW0dQW+dEyUb3B7dKhimb1EVzqm1wZ/Ulo7BJf" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/layout-base@2.0.1/layout-base.js" integrity="sha384-5E2lB9AIGE6LRCnOOSTnZRlYZFZ01iMeN2fw97Z1r4Z/kXALxKw2AC+ZzQqoeDsG" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/cose-base@2.2.0/cose-base.js" integrity="sha384-RswRBkrMsPUYpJLbZ1CVA08zbNzAkykE2oGJTujBwfjWNdfxv2WVjLJNqv1LhAOp" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/cytoscape-fcose@2.2.0/cytoscape-fcose.js" integrity="sha384-uk5Wbjq1+KqUdHO30w7N7GrEGdzBhaJeW9o/ANF6v9+yx3M/cBmoX51C000JNCUf" crossorigin="anonymous"></script>
 </head>
 <body>
-  <p><a href="skillgraph.html">Open the SkillGraph interactive graph</a></p>
+
+<header>
+  <div class="brand">
+    <h1>SkillGraph Explorer</h1>
+    <p>A knowledge graph of people, roles, skills and courses — after OWL reasoning</p>
+  </div>
+  <div class="stats" aria-label="Graph statistics">
+    <span class="stat"><b id="stat-nodes">–</b> nodes</span>
+    <span class="stat"><b id="stat-edges">–</b> edges</span>
+    <span class="stat" title="Share of edges added by the OWL reasoner rather than written by hand"><b id="stat-inferred">–</b> inferred</span>
+  </div>
+  <div class="header-actions">
+    <a class="icon-btn" href="skillgraph.html" title="The Phase 6 pyvis view of the small teaching graph">Classic view</a>
+    <a class="icon-btn" href="https://github.com/rithika-sr/skillgraph">GitHub</a>
+    <button class="icon-btn" id="theme-toggle" type="button" aria-label="Switch between light and dark mode">◐</button>
+  </div>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" id="tab-explorer" aria-controls="explorer" aria-selected="true">Explorer</button>
+  <button role="tab" id="tab-sparql" aria-controls="sparql" aria-selected="false">SPARQL console</button>
+  <button role="tab" id="tab-about" aria-controls="about" aria-selected="false">About</button>
+</nav>
+
+<main>
+  <!-- ================= Explorer ================= -->
+  <div class="view" id="explorer" role="tabpanel" aria-labelledby="tab-explorer">
+    <aside class="panel" id="sidebar">
+      <section>
+        <h2>Gap analysis</h2>
+        <div class="field">
+          <label for="gap-person">Person</label>
+          <select id="gap-person"></select>
+        </div>
+        <div class="field">
+          <label for="gap-role">Target role</label>
+          <select id="gap-role"></select>
+        </div>
+        <div id="gap-result" aria-live="polite"></div>
+      </section>
+      <section>
+        <h2>Find</h2>
+        <input type="search" id="search" placeholder="Search people, roles, skills, courses…" autocomplete="off" aria-label="Search nodes">
+        <ul class="search-results" id="search-results"></ul>
+      </section>
+      <section>
+        <h2>Show</h2>
+        <div class="filters" id="filters"></div>
+        <label class="toggle"><input type="checkbox" id="toggle-inferred"> Show inferred facts <span class="small">(dashed)</span></label>
+      </section>
+    </aside>
+
+    <div id="graph-wrap">
+      <div class="loading" id="graph-loading">Loading graph…</div>
+      <div id="cy" aria-label="Interactive graph of the SkillGraph knowledge graph"></div>
+      <div class="graph-hint">Hover for names · click for details · scroll to zoom in and reveal labels</div>
+      <div class="graph-tools">
+        <button class="btn" id="fit" type="button">Fit</button>
+        <button class="btn" id="clear" type="button">Clear highlight</button>
+      </div>
+    </div>
+
+    <aside class="panel" id="detail" aria-live="polite">
+      <section>
+        <h2>Details</h2>
+        <p class="muted">Click a node in the graph, a skill in the learning path, or a search result to see its types, description, neighbours and ESCO link.</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ================= SPARQL ================= -->
+  <div class="view" id="sparql" role="tabpanel" aria-labelledby="tab-sparql" hidden>
+    <aside class="panel">
+      <section>
+        <h2>Example queries</h2>
+        <p class="muted">From the repo's <code>queries/</code> folder. Click one to load it.</p>
+        <div class="examples" id="examples"></div>
+      </section>
+      <section>
+        <h2>The data</h2>
+        <p class="muted">The reasoned graph (<a href="data/skillgraph.ttl">skillgraph.ttl</a>), loaded into
+          <a href="https://github.com/oxigraph/oxigraph">Oxigraph</a> compiled to WebAssembly. Queries run entirely in your browser.</p>
+        <p class="small" id="store-status">Store not loaded yet.</p>
+      </section>
+    </aside>
+    <div class="panel console">
+      <section style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <label for="query" class="muted" style="margin-bottom:6px;">SPARQL query</label>
+        <textarea id="query" spellcheck="false"></textarea>
+        <div class="console-bar">
+          <button class="btn primary" id="run" type="button">Run query</button>
+          <span class="small">or press Ctrl/⌘ + Enter</span>
+          <span class="muted" id="run-status" aria-live="polite" style="margin-left:auto;"></span>
+        </div>
+        <div id="results-wrap"><p class="muted" style="padding:10px;">Results appear here.</p></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= About ================= -->
+  <div class="view" id="about" role="tabpanel" aria-labelledby="tab-about" hidden>
+    <div class="prose">
+      <h2 style="margin-top:0;">What you're looking at</h2>
+      <p>SkillGraph is a small knowledge graph of fictional people, real-world data and AI roles, the skills those roles require,
+        and courses that teach them. It's a learning project for the Semantic Web stack. Everything on this page is generated from
+        RDF files in the <a href="https://github.com/rithika-sr/skillgraph">GitHub repository</a>.</p>
+
+      <h2>RDF: facts as triples</h2>
+      <p>Every fact is a <em>triple</em>: <code>sg:Ben sg:hasSkill sg:Python</code>. Things get global identifiers (URIs), so graphs can be
+        merged and linked. Twelve skills here link to <a href="https://esco.ec.europa.eu/">ESCO</a>, the EU's skills classification,
+        with <code>skos:exactMatch</code> or <code>skos:closeMatch</code>. That's linked data: reusing someone else's identifiers instead of copying their data.</p>
+
+      <h2>OWL: a reasoner adds facts nobody wrote</h2>
+      <p>The ontology says things like "<code>prerequisiteOf</code> is transitive", "LLM skills are deep learning skills, which are machine learning skills",
+        and "a Semantic Web role is any role that requires a Semantic Web skill". The <strong>owlrl</strong> reasoner applies those rules.
+        Toggle <em>Show inferred facts</em> to see the derived prerequisite links as dashed edges. A node's details list which of its types
+        were written and which were inferred. The repo also checks the same data with the <strong>HermiT</strong> reasoner, which gets identical results.</p>
+
+      <h2>SHACL: checking the data before it ships</h2>
+      <p>SHACL shapes say what valid data must contain: every person needs exactly one name and a role, every role at least two skills,
+        every course a label and a skill it teaches, and no skill may be its own prerequisite. The export step refuses to publish data
+        that fails these checks or that the reasoner finds contradictory.</p>
+
+      <h2>Open world vs closed world</h2>
+      <table>
+        <tr><th></th><th>OWL (open world)</th><th>SHACL &amp; the gap analysis (closed world)</th></tr>
+        <tr><td>A missing fact is…</td><td>unknown: maybe nobody wrote it down</td><td>missing: if it's not recorded, it isn't there</td></tr>
+        <tr><td>Used for</td><td>inferring new facts</td><td>validating data, finding gaps</td></tr>
+        <tr><td>Example</td><td>"Ben doesn't list SPARQL" says nothing about whether he knows it</td><td>"Ben's profile doesn't show SPARQL" → it's in his gap</td></tr>
+      </table>
+      <p>So the gap analysis is honest about what it measures: <em>skills the profile doesn't show</em>, not skills the person definitely lacks.</p>
+
+      <h2>How the gap analysis works</h2>
+      <ol>
+        <li>Missing skills = the target role's <code>requiresSkill</code> values that the person has no <code>hasSkill</code> for. The SPARQL version is <code>FILTER NOT EXISTS</code>.</li>
+        <li>Each missing skill pulls in its prerequisites, through the reasoner's transitive <code>prerequisiteOf</code> links, unless the person already has them.</li>
+        <li>The steps are put in <strong>topological order</strong>, so every skill appears after everything it builds on.</li>
+        <li>Courses are recommended greedily: repeatedly pick the course that covers the most remaining steps.</li>
+      </ol>
+
+      <h2>How this page is built</h2>
+      <p><code>src/export.py</code> loads the ontology and data, runs owlrl, checks consistency and SHACL, and writes
+        <a href="data/graph.json">graph.json</a> (for the graph), <a href="data/skillgraph.ttl">skillgraph.ttl</a> (for SPARQL) and
+        <a href="data/queries.json">queries.json</a>. The page is plain HTML and JavaScript with
+        <a href="https://js.cytoscape.org/">Cytoscape.js</a> and the fcose layout for the graph, and
+        <a href="https://github.com/oxigraph/oxigraph">Oxigraph</a> (WebAssembly) for SPARQL. There's no build step and no server.</p>
+      <p>Colour shows a skill's area, using a colour-blind-checked palette. Shape shows what kind of thing a node is:
+        <span class="sw person"></span> person, <span class="sw role"></span> role, <span class="sw course"></span> course, and a triangle for a skill.
+        The <a href="skillgraph.html">classic view</a> is the earlier pyvis rendering of the small teaching graph.</p>
+    </div>
+  </div>
+</main>
+
+<script type="module">
+// =====================================================================
+// SkillGraph Explorer
+// =====================================================================
+
+const AREA_META = {
+  ProgrammingSkill:     { label: "Programming",      slot: 1 },
+  QuerySkill:           { label: "Query",            slot: 2 },
+  SemanticWebSkill:     { label: "Semantic Web",     slot: 3 },
+  MachineLearningSkill: { label: "ML · DL · LLM",    slot: 4 },
+  DataEngineeringSkill: { label: "Data engineering", slot: 5 },
+  CloudSkill:           { label: "Cloud",            slot: 6 },
+  VisualizationSkill:   { label: "Visualization",    slot: 7 },
+  MLOpsSkill:           { label: "MLOps",            slot: 8 },
+};
+const KIND_META = {
+  Person: { label: "People",  shape: "ellipse" },
+  Role:   { label: "Roles",   shape: "diamond" },
+  Course: { label: "Courses", shape: "round-rectangle" },
+  Skill:  { label: "Skills",  shape: "triangle" },
+};
+const PROPERTY_TEXT = {
+  hasSkill:       ["has skill", "held by"],
+  hasRole:        ["has role", "held by"],
+  requiresSkill:  ["requires", "required by"],
+  teaches:        ["teaches", "taught by"],
+  prerequisiteOf: ["prerequisite of", "builds on"],
+};
+const SG = "http://example.org/skillgraph#";
+
+const $ = (sel) => document.querySelector(sel);
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const escapeHtml = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+let graph, cy, byId, classById;
+const state = { selected: null, showInferred: false, hidden: new Set(), gap: null };
+
+// ---------------------------------------------------------------------
+// Load data
+// ---------------------------------------------------------------------
+async function loadGraph() {
+  const res = await fetch("data/graph.json");
+  if (!res.ok) throw new Error(`Couldn't load data/graph.json (${res.status})`);
+  graph = await res.json();
+  byId = new Map(graph.nodes.map((n) => [n.id, n]));
+  classById = new Map(graph.classes.map((c) => [c.id, c]));
+  const m = graph.meta;
+  $("#stat-nodes").textContent = m.nodes;
+  $("#stat-edges").textContent = m.edges;
+  $("#stat-inferred").textContent = Math.round((100 * m.inferredEdges) / m.edges) + "%";
+}
+
+function areaColor(area) {
+  return area ? css(`--c${AREA_META[area].slot}`) : css("--text-3");
+}
+
+function nodeColor(n) {
+  if (n.kind === "Skill") return areaColor(n.area);
+  if (n.kind === "Person") return css("--person");
+  if (n.kind === "Role") return css("--role-fill");
+  return css("--course");
+}
+
+// ---------------------------------------------------------------------
+// Graph
+// ---------------------------------------------------------------------
+function buildElements() {
+  const degree = new Map();
+  for (const e of graph.edges) {
+    if (e.inferred) continue;   // size by hand-written connections, so the toggle doesn't resize nodes
+    degree.set(e.source, (degree.get(e.source) || 0) + 1);
+    degree.set(e.target, (degree.get(e.target) || 0) + 1);
+  }
+  const nodes = graph.nodes.map((n) => ({
+    group: "nodes",
+    data: { id: n.id, label: n.label, kind: n.kind, area: n.area || "", degree: degree.get(n.id) || 0 },
+    classes: [n.kind.toLowerCase(), n.types.some((t) => t.inferred && t.id === n.kind) ? "type-inferred" : ""].join(" "),
+  }));
+  const edges = graph.edges.map((e, i) => ({
+    group: "edges",
+    data: { id: "e" + i, source: e.source, target: e.target, property: e.property,
+            label: PROPERTY_TEXT[e.property][0], inferred: e.inferred },
+    classes: e.inferred ? "inferred" : "written",
+  }));
+  return [...nodes, ...edges];
+}
+
+function cyStyle() {
+  const text = css("--text"), surface = css("--surface"), edge = css("--edge"), edgeInf = css("--edge-inferred");
+  return [
+    { selector: "node", style: {
+        "label": "data(label)", "font-size": 12, "color": text, "text-valign": "bottom", "text-margin-y": 4,
+        "text-background-color": surface, "text-background-opacity": 0.85, "text-background-padding": 2,
+        "text-background-shape": "roundrectangle", "min-zoomed-font-size": 7, "text-wrap": "ellipsis", "text-max-width": 110,
+        "width": "mapData(degree, 1, 24, 20, 58)", "height": "mapData(degree, 1, 24, 20, 58)",
+        "background-color": (ele) => nodeColor(byId.get(ele.id())), "border-width": 0,
+        "transition-property": "opacity", "transition-duration": 150 } },
+    { selector: "node.person", style: { "shape": "ellipse", "font-size": 22, "font-weight": 600, "text-max-width": 220 } },
+    { selector: "node.role", style: { "shape": "diamond", "border-width": 2.5, "border-color": css("--role-border"), "font-weight": 600, "font-size": 22, "text-max-width": 240 } },
+    { selector: "node.course", style: { "shape": "round-rectangle" } },
+    { selector: "node.skill", style: { "shape": "triangle" } },
+    { selector: "node.type-inferred", style: { "border-width": 2, "border-style": "dashed", "border-color": text } },
+    { selector: "edge", style: {
+        "width": 1.2, "line-color": edge, "target-arrow-color": edge, "target-arrow-shape": "triangle", "arrow-scale": 0.7,
+        "curve-style": "bezier", "opacity": 0.9, "font-size": 10, "color": css("--text-2"),
+        "text-rotation": "autorotate", "text-background-color": surface, "text-background-opacity": 0.9, "text-background-padding": 1.5,
+        "transition-property": "opacity", "transition-duration": 150 } },
+    { selector: "edge.inferred", style: { "line-style": "dashed", "line-dash-pattern": [5, 4], "line-color": edgeInf, "target-arrow-color": edgeInf, "width": 1 } },
+    { selector: "edge.show-label", style: { "label": "data(label)" } },
+    { selector: ".hidden, .gap-off", style: { "display": "none" } },
+    { selector: ".faded", style: { "opacity": 0.1 } },
+    { selector: "node:selected, node.focus", style: { "border-width": 4, "border-color": css("--focus"), "border-style": "solid" } },
+    { selector: "edge.focus", style: { "width": 2.5, "line-color": text, "target-arrow-color": text, "opacity": 1 } },
+    // gap analysis: weight and border style carry meaning; hue stays reserved for skill areas
+    { selector: "node.gap-person, node.gap-role", style: { "border-width": 4, "border-color": text, "border-style": "solid", "font-weight": 700, "font-size": 16 } },
+    { selector: "node.gap-has, node.gap-course, node.gap-missing, node.gap-prereq", style: { "text-wrap": "wrap", "text-max-width": 150 } },
+    { selector: "node.gap-has, node.gap-course", style: { "font-size": 13 } },
+    { selector: "node.gap-has", style: { "border-width": 3.5, "border-color": text, "border-style": "solid" } },
+    { selector: "node.gap-missing", style: { "border-width": 4, "border-color": text, "border-style": "dashed",
+        "label": (ele) => `${ele.data("step")}. ${ele.data("label")}`, "font-weight": 700, "font-size": 14 } },
+    { selector: "node.gap-prereq", style: { "border-width": 3.5, "border-color": text, "border-style": "dotted",
+        "label": (ele) => `${ele.data("step")}. ${ele.data("label")}`, "font-weight": 700, "font-size": 14 } },
+    { selector: "node.gap-course", style: { "border-width": 3, "border-color": text, "font-weight": 600 } },
+    { selector: "edge.gap-edge", style: { "width": 1.1, "line-color": css("--text-3"), "target-arrow-color": css("--text-3"), "opacity": 0.55, "line-style": "solid", "curve-style": "unbundled-bezier", "control-point-distances": 0 } },
+    { selector: "edge.gap-edge.gap-prereq-edge", style: { "width": 2.6, "line-color": text, "target-arrow-color": text, "opacity": 1 } },
+  ];
+}
+
+function seededRandom(seed) {
+  // mulberry32: a tiny deterministic PRNG, so the "random" layout is the same on every load
+  return function () {
+    seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function runLayout() {
+  // Lay out on written edges only, so showing inferred facts doesn't move anything.
+  const layoutEles = cy.elements().not("edge.inferred");
+  const original = Math.random;
+  Math.random = seededRandom(7);   // fcose's spectral start uses Math.random
+  try {
+    layoutEles.layout({
+      name: "fcose", quality: "proof", randomize: true, animate: false,
+      nodeDimensionsIncludeLabels: true, nodeRepulsion: () => 22000, idealEdgeLength: () => 120,
+      edgeElasticity: () => 0.3, nodeSeparation: 90, gravity: 0.18, gravityRange: 3.8,
+      numIter: 4000, packComponents: true, fit: true, padding: 24,
+    }).run();
+  } finally {
+    Math.random = original;
+  }
+  state.home = {};
+  cy.nodes().forEach((n) => { state.home[n.id()] = { ...n.position() }; });
+}
+
+async function initGraph() {
+  if (window.cytoscapeFcose && !cytoscape.prototype.hasFcose) {
+    try { cytoscape.use(window.cytoscapeFcose); } catch (e) { /* already registered */ }
+  }
+  cy = cytoscape({
+    container: $("#cy"), elements: buildElements(), style: cyStyle(),
+    wheelSensitivity: 0.25, minZoom: 0.15, maxZoom: 3, boxSelectionEnabled: false, selectionType: "single",
+  });
+  applyVisibility();
+  runLayout();
+  $("#graph-loading").remove();
+
+  cy.on("mouseover", "edge", (e) => e.target.addClass("show-label"));
+  cy.on("mouseout", "edge", (e) => { if (!e.target.hasClass("focus")) e.target.removeClass("show-label"); });
+  cy.on("tap", "node", (e) => selectNode(e.target.id(), false));
+  cy.on("tap", (e) => { if (e.target === cy) clearSelection(); });
+  // hovering shows a node's name at a readable size whatever the zoom
+  cy.on("mouseover", "node", (e) => {
+    $("#cy").style.cursor = "pointer";
+    e.target.style({ "min-zoomed-font-size": 0, "font-size": Math.max(12, 13 / cy.zoom()), "z-index": 99 });
+  });
+  cy.on("mouseout", "node", (e) => { $("#cy").style.cursor = ""; e.target.removeStyle("min-zoomed-font-size font-size z-index"); });
+}
+
+function applyVisibility() {
+  cy.batch(() => {
+    cy.nodes().forEach((n) => {
+      const d = byId.get(n.id());
+      const key = d.kind === "Skill" ? d.area : d.kind;
+      n.toggleClass("hidden", state.hidden.has(key));
+    });
+    cy.edges().forEach((e) => e.toggleClass("hidden", e.data("inferred") && !state.showInferred));
+  });
+}
+
+function refreshTheme() {
+  if (cy) cy.style(cyStyle());
+  renderFilters();
+}
+
+// ---------------------------------------------------------------------
+// Selection and detail panel
+// ---------------------------------------------------------------------
+function neighbourGroups(id) {
+  const groups = new Map();
+  for (const e of graph.edges) {
+    if (e.inferred && !state.showInferred && e.property === "prerequisiteOf") continue;
+    let key, other;
+    if (e.source === id) { key = PROPERTY_TEXT[e.property][0]; other = e.target; }
+    else if (e.target === id) { key = PROPERTY_TEXT[e.property][1]; other = e.source; }
+    else continue;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push({ id: other, inferred: e.inferred });
+  }
+  return groups;
+}
+
+function swatch(n) {
+  if (n.kind === "Skill") return `<span class="sw skill" style="--c:${areaColor(n.area)}"></span>`;
+  return `<span class="sw ${n.kind.toLowerCase()}"></span>`;
+}
+
+function chip(id, extra = "") {
+  const n = byId.get(id);
+  return `<button class="chip" data-node="${escapeHtml(id)}" type="button">${swatch(n)}${escapeHtml(n.label)}${extra}</button>`;
+}
+
+function renderDetail(id) {
+  const n = byId.get(id);
+  const kindText = n.kind === "Skill" ? `Skill · ${(n.areas.map((a) => AREA_META[a].label)).join(", ")}` : n.kind;
+  const types = n.types.map((t) => {
+    const c = classById.get(t.id);
+    return `<li><span title="${escapeHtml(c ? c.comment : "")}">${escapeHtml(c ? c.label : t.id)}</span>
+            <span class="tag ${t.inferred ? "inferred" : ""}">${t.inferred ? "inferred" : "written"}</span></li>`;
+  }).join("");
+  const esco = n.esco.map((l) => `<div class="esco"><a href="${escapeHtml(l.iri)}" target="_blank" rel="noopener">ESCO skill ↗</a>
+      <span class="tag">${l.match === "exact" ? "skos:exactMatch" : "skos:closeMatch"}</span></div>`).join("");
+  let neighbours = "";
+  for (const [key, list] of neighbourGroups(id)) {
+    neighbours += `<h4>${escapeHtml(key)} (${list.length})</h4><div class="chips">${
+      list.sort((a, b) => byId.get(a.id).label.localeCompare(byId.get(b.id).label))
+          .map((o) => chip(o.id, o.inferred ? ' <span class="tag inferred">inferred</span>' : "")).join("")}</div>`;
+  }
+  const primaryClass = classById.get(n.kind === "Skill" ? n.types[0].id : n.kind);
+  $("#detail").innerHTML = `
+    <section>
+      <div class="kind">${swatch(n)} ${escapeHtml(kindText)}</div>
+      <h3>${escapeHtml(n.label)}</h3>
+      <p class="muted">${escapeHtml(n.comment || (primaryClass ? primaryClass.comment : ""))}</p>
+      ${esco}
+      <p class="small iri">${escapeHtml(n.iri.replace(SG, "sg:"))}</p>
+    </section>
+    <section>
+      <h2>Types</h2>
+      <ul class="types">${types}</ul>
+      <p class="small">"Inferred" types were added by the OWL reasoner from the class hierarchy, domains and ranges, or a class definition.</p>
+    </section>
+    <section class="neighbours">
+      <h2>Neighbours</h2>
+      ${neighbours || '<p class="muted">No connections.</p>'}
+    </section>`;
+}
+
+function selectNode(id, centre) {
+  state.selected = id;
+  renderDetail(id);
+  if (!state.gap) {
+    cy.batch(() => {
+      cy.elements().removeClass("focus show-label faded");
+      const node = cy.getElementById(id);
+      const hood = node.closedNeighborhood().filter((e) => !e.hasClass("hidden") && !e.hasClass("gap-off"));
+      cy.elements().not(hood).addClass("faded");
+      node.addClass("focus");
+      hood.edges().addClass("focus show-label");
+    });
+  } else {
+    cy.nodes().removeClass("focus");
+    cy.getElementById(id).addClass("focus");
+  }
+  if (centre) cy.animate({ center: { eles: cy.getElementById(id) }, zoom: Math.max(cy.zoom(), 1.1), duration: 400 });
+}
+
+function clearSelection() {
+  state.selected = null;
+  cy.elements().removeClass("focus show-label");
+  if (!state.gap) cy.elements().removeClass("faded");
+}
+
+// ---------------------------------------------------------------------
+// Gap analysis
+// ---------------------------------------------------------------------
+function analyseGap(personId, roleId) {
+  const out = (prop, id) => graph.edges.filter((e) => e.property === prop && e.source === id).map((e) => e.target);
+  const has = new Set(out("hasSkill", personId));
+  const required = out("requiresSkill", roleId);
+  const missing = required.filter((s) => !has.has(s));
+
+  // prerequisites of each missing skill (the reasoner's transitive links), unless already held
+  const prereqsOf = new Map();
+  for (const e of graph.edges) if (e.property === "prerequisiteOf") {
+    if (!prereqsOf.has(e.target)) prereqsOf.set(e.target, new Set());
+    prereqsOf.get(e.target).add(e.source);
+  }
+  const steps = new Set(missing);
+  for (const s of missing) for (const p of prereqsOf.get(s) || []) if (!has.has(p)) steps.add(p);
+
+  // topological order (Kahn's algorithm) over prerequisite links between the steps; ties broken by name
+  const indegree = new Map([...steps].map((s) => [s, 0]));
+  const next = new Map([...steps].map((s) => [s, []]));
+  for (const e of graph.edges) {
+    if (e.property === "prerequisiteOf" && !e.inferred && steps.has(e.source) && steps.has(e.target)) {
+      next.get(e.source).push(e.target);
+      indegree.set(e.target, indegree.get(e.target) + 1);
+    }
+  }
+  const label = (id) => byId.get(id).label;
+  let ready = [...steps].filter((s) => indegree.get(s) === 0).sort((a, b) => label(a).localeCompare(label(b)));
+  const order = [];
+  while (ready.length) {
+    const s = ready.shift();
+    order.push(s);
+    for (const t of next.get(s)) {
+      indegree.set(t, indegree.get(t) - 1);
+      if (indegree.get(t) === 0) ready.push(t);
+    }
+    ready.sort((a, b) => label(a).localeCompare(label(b)));
+  }
+  if (order.length !== steps.size) throw new Error("prerequisite cycle");   // export.py guarantees this can't happen
+
+  // why each step is there, and which courses teach it
+  const requiredSet = new Set(required);
+  const teachers = (s) => graph.edges.filter((e) => e.property === "teaches" && e.target === s).map((e) => e.source);
+  const path = order.map((s) => ({
+    skill: s,
+    required: requiredSet.has(s),
+    unlocks: graph.edges.filter((e) => e.property === "prerequisiteOf" && !e.inferred && e.source === s && steps.has(e.target)).map((e) => e.target),
+    courses: teachers(s),
+  }));
+
+  // greedy set cover: the course covering most uncovered steps, until all are covered
+  const uncovered = new Set(order), plan = [];
+  while (uncovered.size) {
+    let best = null, bestCover = [];
+    for (const c of graph.nodes.filter((n) => n.kind === "Course")) {
+      const cover = graph.edges.filter((e) => e.property === "teaches" && e.source === c.id && uncovered.has(e.target)).map((e) => e.target);
+      if (cover.length > bestCover.length || (cover.length === bestCover.length && cover.length && c.label < byId.get(best).label)) {
+        best = c.id; bestCover = cover;
+      }
+    }
+    if (!best) break;
+    plan.push({ course: best, covers: bestCover });
+    bestCover.forEach((s) => uncovered.delete(s));
+  }
+
+  return { personId, roleId, has: required.filter((s) => has.has(s)), required, missing, path, plan, uncovered: [...uncovered] };
+}
+
+function renderGap(result) {
+  const person = byId.get(result.personId), role = byId.get(result.roleId);
+  const pct = result.required.length ? Math.round((100 * result.has.length) / result.required.length) : 100;
+  let html = `
+    <div class="gap-summary">
+      <strong>${escapeHtml(person.label)}</strong> has <strong>${result.has.length} of ${result.required.length}</strong>
+      skills a ${escapeHtml(role.label)} needs (${pct}%).
+      <div class="meter" role="img" aria-label="${pct}% of required skills"><span style="width:${pct}%"></span></div>
+    </div>`;
+  if (!result.missing.length) {
+    html += `<p class="ready">Ready: ${escapeHtml(person.label)}'s profile shows every skill this role requires.</p>`;
+  } else {
+    html += `<h2 style="margin-top:12px;">Learning path · ${result.path.length} step${result.path.length > 1 ? "s" : ""}</h2>
+      <ol class="path">${result.path.map((p) => `
+        <li class="${p.required ? "" : "prereq"}">
+          <button class="skill-name" data-node="${escapeHtml(p.skill)}" type="button">${escapeHtml(byId.get(p.skill).label)}</button>
+          <div class="why">${p.required ? "Required by the role" : "Prerequisite"}${p.unlocks.length ? ` · unlocks ${p.unlocks.map((u) => escapeHtml(byId.get(u).label)).join(", ")}` : ""}</div>
+          <div class="courses">${p.courses.map((c) => escapeHtml(byId.get(c).label)).join(" · ") || '<span class="muted">No course yet</span>'}</div>
+        </li>`).join("")}
+      </ol>
+      <h2 style="margin-top:12px;">Recommended courses · ${result.plan.length}</h2>
+      <ol class="course-list">${result.plan.map((p) => `<li><button class="chip" data-node="${escapeHtml(p.course)}" type="button">${swatch(byId.get(p.course))}${escapeHtml(byId.get(p.course).label)}</button>
+        <span class="small">covers ${p.covers.map((s) => escapeHtml(byId.get(s).label)).join(", ")}</span></li>`).join("")}</ol>`;
+  }
+  if (result.has.length) {
+    html += `<h2 style="margin-top:12px;">Already has</h2><div class="chips">${result.has.map((s) => chip(s)).join("")}</div>`;
+  }
+  html += `
+    <div class="gap-legend">
+      <div><span class="k missing"></span>missing, required by the role (numbered in learning order)</div>
+      <div><span class="k prereq"></span>missing prerequisite</div>
+      <div><span class="k"></span>already has, or a recommended course</div>
+      <div>The graph reads left to right: person and role → skills held → learning steps → courses. "Clear highlight" returns to the full graph.</div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+      <button class="btn" id="gap-sparql" type="button">Show as SPARQL</button>
+    </div>
+    <p class="small" style="margin-top:8px;">Closed-world view: "missing" means the profile doesn't show it.</p>`;
+  $("#gap-result").innerHTML = html;
+  $("#gap-sparql").addEventListener("click", () => openGapQuery(result));
+}
+
+function gapPositions(result) {
+  // Top to bottom: person and role, then learning steps in rows by prerequisite depth.
+  // Skills already held sit in a column on the left; courses on the right, level with the skills they teach.
+  const ROW = 96, STEP_GAP = 175, SIDE = 330, pos = {};
+  const label = (id) => byId.get(id).label;
+  const steps = new Set(result.path.map((p) => p.skill)), depth = new Map();
+  for (const p of result.path) {   // the path is topologically sorted, so a skill's prerequisites come first
+    let d = 0;
+    for (const e of graph.edges) if (e.property === "prerequisiteOf" && !e.inferred && e.target === p.skill && steps.has(e.source)) d = Math.max(d, depth.get(e.source) + 1);
+    depth.set(p.skill, d);
+  }
+  const maxDepth = Math.max(0, ...depth.values());
+  const row = (ids, y) => ids.forEach((id, i) => { pos[id] = { x: (i - (ids.length - 1) / 2) * STEP_GAP, y }; });
+  row([result.personId, result.roleId], 0);
+  for (let d = 0; d <= maxDepth; d++) row(result.path.filter((p) => depth.get(p.skill) === d).map((p) => p.skill), ROW * (d + 1.3));
+
+  const widest = Math.max(2, ...Array.from({ length: maxDepth + 1 }, (_, d) => result.path.filter((p) => depth.get(p.skill) === d).length));
+  const sideX = (widest - 1) / 2 * STEP_GAP + SIDE;
+  const column = (items, x) => {
+    items.sort((a, b) => a.y - b.y);
+    items.forEach((c, i) => { if (i && c.y < items[i - 1].y + ROW * 0.72) c.y = items[i - 1].y + ROW * 0.72; });
+    items.forEach((c) => { pos[c.id] = { x, y: c.y }; });
+  };
+  const span = ROW * (maxDepth + 1.3);
+  const held = [...result.has].sort((a, b) => label(a).localeCompare(label(b)));
+  const top = ROW * 1.3;   // held skills line up with the step rows, below the person and role
+  column(held.map((id, i) => ({ id, y: held.length > 1 ? top + ((span - top) * i) / (held.length - 1) : (top + span) / 2 })), -sideX);
+  column(result.plan.map((p) => ({ id: p.course, y: p.covers.reduce((t, s) => t + pos[s].y, 0) / p.covers.length })), sideX);
+  return pos;
+}
+
+function highlightGap(result) {
+  const step = new Map(result.path.map((p, i) => [p.skill, i + 1]));
+  const pathSkills = new Set(result.path.map((p) => p.skill));
+  const hasSkills = new Set(result.has);
+  const planCourses = new Set(result.plan.map((p) => p.course));
+  const keep = cy.collection();
+  cy.batch(() => {
+    cy.elements().removeClass("faded focus show-label gap-off gap-person gap-role gap-has gap-missing gap-prereq gap-course gap-edge gap-prereq-edge");
+    cy.nodes().forEach((n) => n.removeData("step"));
+    const add = (id, cls) => { const n = cy.getElementById(id); n.addClass(cls); keep.merge(n); };
+    add(result.personId, "gap-person");
+    add(result.roleId, "gap-role");
+    result.has.forEach((s) => add(s, "gap-has"));
+    for (const p of result.path) {
+      cy.getElementById(p.skill).data("step", step.get(p.skill));
+      add(p.skill, p.required ? "gap-missing" : "gap-prereq");
+    }
+    planCourses.forEach((c) => add(c, "gap-course"));
+    cy.edges().forEach((e) => {
+      const s = e.data("source"), t = e.data("target"), p = e.data("property");
+      const prereq = p === "prerequisiteOf" && !e.data("inferred") && pathSkills.has(t) && (pathSkills.has(s) || hasSkills.has(s));
+      const on = prereq ||
+        (p === "requiresSkill" && s === result.roleId && keep.has(cy.getElementById(t))) ||
+        (p === "hasSkill" && s === result.personId && hasSkills.has(t)) ||
+        (p === "hasRole" && s === result.personId && t === result.roleId) ||
+        (p === "teaches" && planCourses.has(s) && pathSkills.has(t));
+      if (on) { e.addClass("gap-edge"); if (prereq) e.addClass("gap-prereq-edge"); keep.merge(e); }
+    });
+    cy.elements().not(keep).addClass("gap-off");
+  });
+  const pos = gapPositions(result);
+  keep.nodes().layout({ name: "preset", positions: (n) => pos[n.id()], animate: true, animationDuration: 550, fit: true, padding: 40 }).run();
+}
+
+function runGap() {
+  const personId = $("#gap-person").value, roleId = $("#gap-role").value;
+  if (!personId || !roleId) return;
+  const result = analyseGap(personId, roleId);
+  state.gap = result;
+  renderGap(result);
+  if (cy) highlightGap(result);
+  history.replaceState(null, "", `#gap=${personId},${roleId}`);
+}
+
+function clearGap() {
+  state.gap = null;
+  cy.batch(() => {
+    cy.elements().removeClass("faded focus show-label gap-off gap-person gap-role gap-has gap-missing gap-prereq gap-course gap-edge gap-prereq-edge");
+    cy.nodes().forEach((n) => n.removeData("step"));
+  });
+  cy.nodes().layout({ name: "preset", positions: (n) => state.home[n.id()], animate: true, animationDuration: 550, fit: true, padding: 24 }).run();
+  $("#gap-result").innerHTML = `<p class="muted">Pick a person and a role to see the gap.</p>`;
+  history.replaceState(null, "", location.pathname);
+}
+
+function gapQuery(result) {
+  const p = `sg:${result.personId}`, r = `sg:${result.roleId}`;
+  return `# Skill gap for ${byId.get(result.personId).label} → ${byId.get(result.roleId).label},
+# generated by the Explorer's gap analysis. Same idea as queries/03 and 04:
+# required skills the person has no hasSkill for, and the courses that teach them.
+
+PREFIX sg:   <${SG}>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?missingSkill (GROUP_CONCAT(?courseName; SEPARATOR=" · ") AS ?courses)
+WHERE {
+    ${r} sg:requiresSkill ?skill .
+    FILTER NOT EXISTS { ${p} sg:hasSkill ?skill }
+    ?skill rdfs:label ?missingSkill .
+    OPTIONAL { ?course sg:teaches ?skill ; rdfs:label ?courseName . }
+}
+GROUP BY ?missingSkill
+ORDER BY ?missingSkill
+`;
+}
+
+function openGapQuery(result) {
+  $("#query").value = gapQuery(result);
+  showTab("sparql");
+  runQuery();
+}
+
+// ---------------------------------------------------------------------
+// Sidebar: filters, search, selects
+// ---------------------------------------------------------------------
+function renderFilters() {
+  if (!graph) return;
+  const items = [
+    ...["Person", "Role", "Course"].map((k) => ({ key: k, label: KIND_META[k].label, sw: `<span class="sw ${k.toLowerCase()}"></span>` })),
+    ...Object.entries(AREA_META).map(([k, m]) => ({ key: k, label: m.label, sw: `<span class="sw skill" style="--c:${areaColor(k)}"></span>` })),
+  ];
+  $("#filters").innerHTML = items.map((i) => `
+    <label><input type="checkbox" data-key="${i.key}" ${state.hidden.has(i.key) ? "" : "checked"}> ${i.sw} ${escapeHtml(i.label)}</label>`).join("");
+  $("#filters").querySelectorAll("input").forEach((box) => box.addEventListener("change", () => {
+    if (box.checked) state.hidden.delete(box.dataset.key); else state.hidden.add(box.dataset.key);
+    applyVisibility();
+  }));
+}
+
+function renderSearch(term) {
+  const list = $("#search-results");
+  const q = term.trim().toLowerCase();
+  if (!q) { list.innerHTML = ""; return; }
+  const hits = graph.nodes.filter((n) => n.label.toLowerCase().includes(q) || n.id.toLowerCase().includes(q))
+    .sort((a, b) => (a.label.toLowerCase().indexOf(q) - b.label.toLowerCase().indexOf(q)) || a.label.localeCompare(b.label))
+    .slice(0, 12);
+  list.innerHTML = hits.length
+    ? hits.map((n) => `<li><button type="button" data-node="${escapeHtml(n.id)}">${swatch(n)} ${escapeHtml(n.label)} <span class="small">${n.kind}</span></button></li>`).join("")
+    : `<li class="muted" style="padding:4px 6px;">No matches</li>`;
+}
+
+function fillSelects() {
+  const people = graph.nodes.filter((n) => n.kind === "Person").sort((a, b) => a.label.localeCompare(b.label));
+  const roles = graph.nodes.filter((n) => n.kind === "Role").sort((a, b) => a.label.localeCompare(b.label));
+  const roleOf = (pid) => (graph.edges.find((e) => e.property === "hasRole" && e.source === pid) || {}).target;
+  $("#gap-person").innerHTML = people.map((p) => `<option value="${p.id}">${escapeHtml(p.label)} — ${escapeHtml(byId.get(roleOf(p.id))?.label || "no role")}</option>`).join("");
+  $("#gap-role").innerHTML = roles.map((r) => `<option value="${r.id}">${escapeHtml(r.label)}</option>`).join("");
+
+  // start from the URL (#gap=Person,Role) if present, otherwise Ben → AI Engineer
+  const m = location.hash.match(/^#gap=([\w-]+),([\w-]+)$/);
+  const [p, r] = m && byId.has(m[1]) && byId.has(m[2]) ? [m[1], m[2]] : ["Ben", "AIEngineer"];
+  $("#gap-person").value = p;
+  $("#gap-role").value = r;
+}
+
+// ---------------------------------------------------------------------
+// SPARQL console (Oxigraph, WebAssembly)
+// ---------------------------------------------------------------------
+let storePromise = null;
+function getStore() {
+  if (!storePromise) {
+    storePromise = (async () => {
+      $("#store-status").textContent = "Loading Oxigraph (WebAssembly)…";
+      const t0 = performance.now();
+      const ox = await import("https://cdn.jsdelivr.net/npm/oxigraph@0.5.13/web.js");
+      await ox.default();
+      const ttl = await (await fetch("data/skillgraph.ttl")).text();
+      const store = new ox.Store();
+      store.load(ttl, { format: "text/turtle", base_iri: SG });
+      $("#store-status").textContent = `Loaded ${store.size} triples in ${Math.round(performance.now() - t0)} ms.`;
+      return store;
+    })().catch((err) => { storePromise = null; $("#store-status").textContent = "Couldn't load the store: " + err.message; throw err; });
+  }
+  return storePromise;
+}
+
+const PREFIXES = [[SG, "sg:"], ["http://data.europa.eu/esco/skill/", "esco:"], ["http://www.w3.org/2004/02/skos/core#", "skos:"],
+                  ["http://www.w3.org/2000/01/rdf-schema#", "rdfs:"], ["http://www.w3.org/2002/07/owl#", "owl:"],
+                  ["http://www.w3.org/1999/02/22-rdf-syntax-ns#", "rdf:"]];
+function compact(iri) {
+  for (const [ns, p] of PREFIXES) if (iri.startsWith(ns)) return p + iri.slice(ns.length);
+  return iri;
+}
+
+function cellHtml(term) {
+  if (!term) return "";
+  if (term.type === "uri") {
+    const short = compact(term.value);
+    const local = term.value.startsWith(SG) ? term.value.slice(SG.length) : null;
+    if (local && byId.has(local)) return `<button class="chip" data-node="${escapeHtml(local)}" data-goto="explorer" type="button" title="${escapeHtml(term.value)}">${escapeHtml(short)}</button>`;
+    if (term.value.startsWith("http")) return `<a class="iri" href="${escapeHtml(term.value)}" target="_blank" rel="noopener" title="${escapeHtml(term.value)}">${escapeHtml(short)}</a>`;
+    return `<span class="iri">${escapeHtml(short)}</span>`;
+  }
+  if (term.type === "bnode") return `<span class="iri">_:${escapeHtml(term.value)}</span>`;
+  return escapeHtml(term.value);
+}
+
+async function runQuery() {
+  const text = $("#query").value;
+  const status = $("#run-status"), wrap = $("#results-wrap");
+  status.textContent = "Running…";
+  try {
+    const store = await getStore();
+    const t0 = performance.now();
+    const isGraphQuery = /^\s*(PREFIX[^\n]*\n|#[^\n]*\n|\s)*(CONSTRUCT|DESCRIBE)\b/i.test(text);
+    if (isGraphQuery) {
+      const quads = store.query(text);
+      wrap.innerHTML = table(["subject", "predicate", "object"], quads.map((q) => [q.subject, q.predicate, q.object].map((t) => ({
+        type: t.termType === "NamedNode" ? "uri" : t.termType === "BlankNode" ? "bnode" : "literal", value: t.value }))));
+      status.textContent = `${quads.length} triples · ${Math.round(performance.now() - t0)} ms`;
+      return;
+    }
+    const json = JSON.parse(store.query(text, { results_format: "application/sparql-results+json" }));
+    const ms = Math.round(performance.now() - t0);
+    if ("boolean" in json) {
+      wrap.innerHTML = `<p style="padding:10px;font-size:15px;"><strong>${json.boolean ? "true" : "false"}</strong></p>`;
+      status.textContent = `ASK · ${ms} ms`;
+      return;
+    }
+    const vars = json.head.vars;
+    const rows = json.results.bindings.map((b) => vars.map((v) => b[v]));
+    wrap.innerHTML = rows.length ? table(vars, rows) : `<p class="muted" style="padding:10px;">No results. An empty answer can be correct.</p>`;
+    status.textContent = `${rows.length} row${rows.length === 1 ? "" : "s"} · ${ms} ms`;
+  } catch (err) {
+    wrap.innerHTML = `<div class="error">${escapeHtml(err.message || String(err))}</div>`;
+    status.textContent = "Error";
+  }
+}
+
+function table(vars, rows) {
+  return `<table class="results"><thead><tr>${vars.map((v) => `<th>?${escapeHtml(v)}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((r) => `<tr>${r.map((t) => `<td class="${t && /^-?\d+(\.\d+)?$/.test(t.value) ? "num" : ""}">${cellHtml(t)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+}
+
+async function loadExamples() {
+  const queries = await (await fetch("data/queries.json")).json();
+  $("#examples").innerHTML = queries.map((q, i) => `<button type="button" data-i="${i}">${escapeHtml(q.title)}<small>${escapeHtml(q.file)}</small></button>`).join("");
+  $("#examples").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => {
+    $("#query").value = queries[+b.dataset.i].query;
+    runQuery();
+  }));
+  if (!$("#query").value) $("#query").value = queries.find((q) => q.file.startsWith("04")).query;
+}
+
+// ---------------------------------------------------------------------
+// Tabs, theme, wiring
+// ---------------------------------------------------------------------
+function showTab(name) {
+  for (const t of ["explorer", "sparql", "about"]) {
+    $(`#tab-${t}`).setAttribute("aria-selected", String(t === name));
+    $(`#${t}`).hidden = t !== name;
+  }
+  if (name === "explorer" && cy) { cy.resize(); }
+  if (name === "sparql") getStore().catch(() => {});
+}
+
+document.addEventListener("click", (e) => {
+  const target = e.target.closest("[data-node]");
+  if (!target || !graph) return;
+  if (target.dataset.goto === "explorer") showTab("explorer");
+  selectNode(target.dataset.node, true);
+  if (target.closest("#search-results")) { $("#search").value = ""; renderSearch(""); }
+});
+
+async function main() {
+  for (const t of ["explorer", "sparql", "about"]) $(`#tab-${t}`).addEventListener("click", () => showTab(t));
+  $("#theme-toggle").addEventListener("click", () => {
+    const dark = document.documentElement.dataset.theme !== "dark";
+    document.documentElement.dataset.theme = dark ? "dark" : "light";
+    localStorage.setItem("sg-theme", dark ? "dark" : "light");
+    refreshTheme();
+  });
+  $("#run").addEventListener("click", runQuery);
+  $("#query").addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); runQuery(); }
+  });
+  $("#search").addEventListener("input", (e) => renderSearch(e.target.value));
+  $("#search").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { const first = $("#search-results button"); if (first) first.click(); }
+  });
+  $("#toggle-inferred").addEventListener("change", (e) => {
+    state.showInferred = e.target.checked;
+    applyVisibility();
+    if (state.selected) renderDetail(state.selected);
+  });
+  $("#fit").addEventListener("click", () => cy.animate({ fit: { eles: cy.elements(":visible"), padding: 30 }, duration: 400 }));
+  $("#clear").addEventListener("click", () => { clearSelection(); clearGap(); });
+  $("#gap-person").addEventListener("change", runGap);
+  $("#gap-role").addEventListener("change", runGap);
+
+  try {
+    await loadGraph();
+  } catch (err) {
+    $("#graph-loading").textContent = err.message;
+    return;
+  }
+  renderFilters();
+  fillSelects();
+  loadExamples();
+  await initGraph();
+  runGap();
+  window.skillgraph = { analyseGap, runQuery, getStore, get cy() { return cy; }, ready: true };   // for tests
+}
+
+main();
+</script>
 </body>
 </html>

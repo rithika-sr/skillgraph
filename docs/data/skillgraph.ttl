@@ -315,11 +315,6 @@ sg:AnalyticsEngineer a sg:Role ;
         sg:SQL ;
     rdfs:comment "Transforms raw data into clean, tested, documented models for analysis." .
 
-sg:Cypher a sg:QuerySkill,
-        sg:Skill ;
-    rdfs:label "Cypher" ;
-    rdfs:comment "Query language for property graph databases." .
-
 sg:DataAnalyst a sg:Role ;
     rdfs:label "Data Analyst" ;
     sg:requiresSkill sg:ABTesting,
@@ -384,6 +379,12 @@ sg:prerequisiteOf a owl:ObjectProperty,
     rdfs:comment "Links a skill to a skill that builds on it: learn the subject before the object. Transitive." ;
     rdfs:domain sg:Skill ;
     rdfs:range sg:Skill .
+
+sg:Cypher a sg:QuerySkill,
+        sg:Skill ;
+    rdfs:label "Cypher" ;
+    sg:requires sg:SQL ;
+    rdfs:comment "Query language for property graph databases." .
 
 sg:Hadoop a sg:DataEngineeringSkill,
         sg:Skill ;
@@ -929,6 +930,7 @@ sg:SQL a sg:QuerySkill,
     rdfs:label "SQL" ;
     sg:prerequisiteOf sg:ApacheAirflow,
         sg:ApacheSpark,
+        sg:Cypher,
         sg:DAX,
         sg:DataModeling,
         sg:DataWarehousing,
