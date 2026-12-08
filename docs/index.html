@@ -694,7 +694,7 @@ function renderGap(result) {
   let html = `
     <div class="gap-summary">
       <strong>${escapeHtml(person.label)}</strong> has <strong>${result.has.length} of ${result.required.length}</strong>
-      skills a ${escapeHtml(role.label)} needs (${pct}%).
+      skills ${/^[aeiou]/i.test(role.label) ? "an" : "a"} ${escapeHtml(role.label)} needs (${pct}%).
       <div class="meter" role="img" aria-label="${pct}% of required skills"><span style="width:${pct}%"></span></div>
     </div>`;
   if (!result.missing.length) {
