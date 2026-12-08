@@ -1,29 +1,70 @@
 # SkillGraph
 
-A beginner knowledge graph + ontology project that models **people, skills, roles and learning resources**
-and the relationships between them — built step by step to learn the Semantic Web stack.
+**A knowledge graph of people, roles, skills and courses that uses OWL reasoning and SHACL validation to find a person's skill gap and recommend a course to close it.**
 
-**Stack:** [rdflib](https://rdflib.readthedocs.io/) · [owlready2](https://owlready2.readthedocs.io/) ·
-[pySHACL](https://github.com/RDFLib/pySHACL) · [pyvis](https://pyvis.readthedocs.io/)
+[![SkillGraph: interactive graph of people, roles, skills and courses](docs/skillgraph.png)](https://rithika-sr.github.io/skillgraph/skillgraph.html)
+
+**[▶ Open the interactive graph](https://rithika-sr.github.io/skillgraph/skillgraph.html)**: hover over nodes and edges for details, drag to rearrange.
+
+## The headline demo
+
+Ben is a **Knowledge Engineer**. The role requires RDF, SPARQL and Python; Ben's profile shows RDF and Python.
+
+1. A SPARQL query ([`03_skill_gap.rq`](queries/03_skill_gap.rq)) finds the gap: **Ben is missing SPARQL**.
+2. One more hop ([`04_courses_for_gap.rq`](queries/04_courses_for_gap.rq)) recommends a course: **Intro to SPARQL** teaches it.
+3. After OWL reasoning, a learning-path query ([`07_learning_path.rq`](queries/07_learning_path.rq)) adds that
+   SPARQL builds on SQL, so **Ben should learn SQL first**.
+
+In the graph above, that path is the thick dark line: Ben → Knowledge Engineer → SPARQL ← Intro to SPARQL.
+
+## What this project shows
+
+| Topic | Where | In one line |
+|---|---|---|
+| **RDF modelling** | [`data/skillgraph.ttl`](data/skillgraph.ttl) | Facts as subject–predicate–object triples in Turtle, with URIs for things and literals for values |
+| **SPARQL** | [`queries/`](queries/), [notebook 02](notebooks/02_sparql_queries.ipynb) | Triple patterns, joins on shared variables, `FILTER NOT EXISTS`, `OPTIONAL`, `GROUP BY` |
+| **OWL ontology + reasoning** | [`ontology/skillgraph.owl.ttl`](ontology/skillgraph.owl.ttl), [notebook 03](notebooks/03_owl_reasoning.ipynb) | Class hierarchy, domain/range, transitive and inverse properties, a defined class the reasoner fills in, disjoint classes |
+| **SHACL validation** | [`ontology/skillgraph.shapes.ttl`](ontology/skillgraph.shapes.ttl), [notebook 04](notebooks/04_shacl_validation.ipynb) | Node and property shapes, cardinality, class and datatype checks, a SPARQL constraint, severities; tested against [deliberately broken data](data/broken_examples.ttl) |
+| **HermiT vs owlrl** | [notebook 05](notebooks/05_owlready2_reasoning.ipynb) | A tableau OWL 2 DL reasoner vs a rule-based OWL 2 RL one: same answers here, different behaviour on contradictions and "or" |
+| **Open vs closed world** | notebooks 03–05 | OWL treats missing facts as unknown and infers; SHACL treats them as missing and reports. Reasoning before validating can both reveal and hide errors |
+| **Visualization** | [`src/visualize.py`](src/visualize.py), [notebook 06](notebooks/06_visualization.ipynb) | The reasoned graph filtered and styled with pyvis: inferred facts dashed, the skill gap highlighted |
+
+**Stack:** Python · [rdflib](https://rdflib.readthedocs.io/) · [owlrl](https://owl-rl.readthedocs.io/) ·
+[owlready2](https://owlready2.readthedocs.io/) + HermiT · [pySHACL](https://github.com/RDFLib/pySHACL) ·
+[pyvis](https://pyvis.readthedocs.io/) · pandas · Jupyter
+
+## How to run
+
+```bash
+git clone https://github.com/rithika-sr/skillgraph.git
+cd skillgraph
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+jupyter notebook notebooks/
+```
+
+Open the notebooks in order. All of them are pure Python except **05**, which runs the HermiT reasoner and needs
+Java (for example `brew install openjdk` on macOS).
+
+To regenerate the interactive graph and its screenshot:
+
+```bash
+python src/visualize.py                                              # writes docs/skillgraph.html
+pip install -r requirements-dev.txt && playwright install chromium   # once, for screenshots
+python src/screenshot.py                                             # writes docs/skillgraph.png
+```
 
 ## Project layout
 
 ```
-data/        RDF data files (Turtle .ttl): the facts in the graph
-ontology/    The schema: classes, properties and rules (OWL)
-queries/     SPARQL queries (.rq)
-notebooks/   Jupyter notebooks for exploring and visualizing
+data/        RDF data (Turtle): the real graph and deliberately broken examples
+ontology/    OWL ontology (the schema) and SHACL shapes (the validation rules)
+queries/     SPARQL queries (.rq), each with a comment explaining it
+notebooks/   One notebook per phase, with outputs saved
+src/         visualize.py (builds the pyvis graph) and screenshot.py
+docs/        The interactive graph and screenshot, published with GitHub Pages
 ```
-
-## Setup
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-Notebook 05 runs the HermiT reasoner, which needs Java (for example `brew install openjdk` on macOS). The other notebooks are pure Python.
 
 ## Roadmap
 
@@ -32,7 +73,7 @@ Notebook 05 runs the HermiT reasoner, which needs Java (for example `brew instal
 - [x] **Phase 3** — Define an ontology (classes, properties) with OWL and run a reasoner
 - [x] **Phase 4** — Validate data with SHACL shapes
 - [x] **Phase 5** — Reasoning with owlready2 and HermiT, plus disjointness
-- [ ] **Phase 6** — Interactive visualization with pyvis
+- [x] **Phase 6** — Interactive visualization with pyvis, and a recruiter-friendly README
 
 ## What I learned
 
@@ -269,3 +310,33 @@ because both branches lead there. owlrl only knows it's a `Thing`, because no ru
 pipelines that must keep running. Use a DL reasoner (HermiT) while designing an ontology, to classify classes, check
 consistency and catch modelling mistakes. Either way, check consistency before trusting inferences or validating with them.
 
+### Phase 6 — Making an RDF graph readable
+
+[`src/visualize.py`](src/visualize.py) loads the ontology and data, runs owlrl, and builds the pyvis page
+[`docs/skillgraph.html`](docs/skillgraph.html), published with GitHub Pages. [`src/screenshot.py`](src/screenshot.py)
+captures it with headless Chromium (Playwright). [Notebook 06](notebooks/06_visualization.ipynb) runs the build and explains it.
+
+**Most of a reasoned graph isn't worth drawing.** Reasoning turned 124 triples into 412, but only 17 are relationships
+between individuals. The rest are classes, blank nodes, `owl:Thing`, `owl:sameAs` and other bookkeeping. Filtering to
+our own individuals and five properties is what makes the picture readable. I also left out `requires`, because it's
+the inverse of `prerequisiteOf` and would draw every link twice.
+
+**Every visual channel has one job.**
+- *Colour* shows class, using the first six slots of a colour-blind-checked palette in fixed order.
+- *Shape* repeats the top-level kind (Person, Role, Course, Skill), so identity never depends on colour alone.
+- *Line style* shows where a fact came from: solid = written, dashed = inferred, on edges and on node borders.
+- *Weight and darkness* mark the one thing to see first: Ben's skill gap.
+
+Edges stay neutral grey so they don't compete with node colours.
+
+**The highlight comes from a query.** The gap path is the Phase 2 skill-gap pattern run inside the script,
+not a list of node names. Change the data and the highlight follows.
+
+**Tooltips carry the detail; labels stay short.** Hovering a node shows its label, its types (marking inferred ones)
+and the class's `rdfs:comment`. Hovering an edge shows the property's comment and whether it was written or inferred.
+
+**Small fixes matter.**
+- pyvis loads Bootstrap, so the legend needed unique class names.
+- pyvis's `font_color` option silently overwrote per-node fonts.
+- White label backgrounds stop edges from crossing out text.
+- A fixed layout seed makes the screenshot reproducible.

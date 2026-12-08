@@ -1,0 +1,1 @@
+playwright>=1.40  # only for src/screenshot.py; then run: playwright install chromium
