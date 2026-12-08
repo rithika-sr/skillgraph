@@ -64,7 +64,8 @@
   nav.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
   main { flex: 1; min-height: 0; }
   .view { height: 100%; }
-  .view[hidden] { display: none; }
+  /* !important: the views' own display rules (#explorer { display: grid } etc.) would otherwise beat [hidden] */
+  .view[hidden] { display: none !important; }
 
   /* ---------- explorer layout ---------- */
   #explorer { display: grid; grid-template-columns: 300px 1fr 320px; gap: 12px; padding: 12px; height: 100%; min-height: 560px; }
@@ -732,7 +733,7 @@ function renderGap(result) {
 function gapPositions(result) {
   // Top to bottom: person and role, then learning steps in rows by prerequisite depth.
   // Skills already held sit in a column on the left; courses on the right, level with the skills they teach.
-  const ROW = 96, STEP_GAP = 175, SIDE = 330, pos = {};
+  const ROW = 96, STEP_GAP = 170, SIDE = 250, pos = {};
   const label = (id) => byId.get(id).label;
   const steps = new Set(result.path.map((p) => p.skill)), depth = new Map();
   for (const p of result.path) {   // the path is topologically sorted, so a skill's prerequisites come first

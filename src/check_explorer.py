@@ -121,6 +121,8 @@ def main():
         page.click("#examples button:nth-child(3)")   # 03_skill_gap.rq
         page.wait_for_function("document.querySelectorAll('#results-wrap tbody tr').length > 0", timeout=30000)
         rows = page.evaluate("document.querySelectorAll('#results-wrap tbody tr').length")
+        hidden = page.evaluate("['explorer', 'about'].every(id => getComputedStyle(document.getElementById(id)).display === 'none')")
+        check(hidden, "only the active tab is visible (Explorer and About hidden on the SPARQL tab)")
         want_rows = len(list(reasoned.query((ROOT / "queries" / "03_skill_gap.rq").read_text())))
         check(rows == want_rows, f"SPARQL console runs 03_skill_gap.rq in Oxigraph: {rows} rows (rdflib: {want_rows})")
         page.click("#examples button:nth-child(8)")   # 08_esco_links.rq
@@ -129,6 +131,7 @@ def main():
         if args.media:
             page.click("#examples button:nth-child(4)")
             page.wait_for_timeout(500)
+            page.evaluate("window.scrollTo(0, 0)")
             page.screenshot(path=str(DOCS / "sparql.png"))
             print("saved docs/sparql.png")
 
@@ -167,7 +170,7 @@ def record_gif(page, output):
 
     def grab(ms):
         png = page.screenshot(type="png", scale="css")
-        frames.append(Image.open(io.BytesIO(png)).convert("RGB").resize((960, 570), Image.LANCZOS))
+        frames.append(Image.open(io.BytesIO(png)).convert("RGB").resize((1120, 665), Image.LANCZOS))
         durations.append(ms)
 
     page.click("#clear"); page.wait_for_timeout(600); grab(1200)
