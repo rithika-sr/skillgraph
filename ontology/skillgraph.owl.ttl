@@ -33,6 +33,19 @@ sg:Course a owl:Class ;
     rdfs:label "Course" ;
     rdfs:comment "A learning resource that teaches one or more skills." .
 
+# ---- Disjointness (Phase 5): nothing can belong to two of these classes ----
+# Phase 1 decided that a course is not a skill: a course TEACHES a skill.
+# Writing that down as an axiom turns "a course used as a skill" from
+# something the reasoner quietly accepts (by inferring a second type) into a
+# contradiction it reports. The same reasoning applies to every pair of the
+# four top-level classes: no person is a role, no role is a skill, and so on.
+
+sg:Course owl:disjointWith sg:Skill .   # the Phase 1 decision, stated on its own
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Person, Role, Skill and Course are pairwise disjoint: an individual can be at most one of them. This includes Course vs Skill, stated separately above." ;
+    owl:members ( sg:Person sg:Role sg:Skill sg:Course ) .
+
 # ---- Skill hierarchy: every member of a subclass is also a Skill ----
 
 sg:ProgrammingSkill a owl:Class ;

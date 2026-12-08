@@ -23,14 +23,16 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
+Notebook 05 runs the HermiT reasoner, which needs Java (for example `brew install openjdk` on macOS). The other notebooks are pure Python.
+
 ## Roadmap
 
 - [x] **Phase 1** — Repo setup + a hand-written Turtle file (30 triples)
 - [x] **Phase 2** — Load and query the graph with rdflib + SPARQL
 - [x] **Phase 3** — Define an ontology (classes, properties) with OWL and run a reasoner
 - [x] **Phase 4** — Validate data with SHACL shapes
-- [ ] **Phase 5** — Reasoning with owlready2
-- [ ] Phase 6 — Interactive visualization with pyvis
+- [x] **Phase 5** — Reasoning with owlready2 and HermiT, plus disjointness
+- [ ] **Phase 6** — Interactive visualization with pyvis
 
 ## What I learned
 
@@ -136,7 +138,7 @@ individuals (members). `rdfs:subClassOf` builds a hierarchy: every `SemanticWebS
 rules: transitive and inverse properties, `someValuesFrom` restrictions, and class definitions using
 `equivalentClass`. More rules mean more facts a reasoner can derive.
 
-**What the reasoner derived from 112 written triples** (it added 279, mostly OWL bookkeeping):
+**What the reasoner derived from 124 written triples** (it added 288, mostly OWL bookkeeping; the counts include Phase 5's disjointness axioms):
 
 | Rule | We wrote | Reasoner added |
 |---|---|---|
@@ -167,7 +169,7 @@ way: learn SQL before SPARQL.
 **Reasoners and Java.** owlready2's built-in reasoners (HermiT, Pellet) need Java. I used **owlrl**, a pure-Python
 reasoner for the OWL 2 RL profile. OWL 2 RL is a subset of OWL that can be run as forward-chaining rules: it applies
 rules until no new triples appear. It covers everything this ontology uses. HermiT supports all of OWL 2 DL, so it can
-handle definitions that rules can't express.
+handle definitions that rules can't express. Phase 5 runs HermiT on the same data and gets identical results.
 
 ### Phase 4 — Validating the data with SHACL
 
@@ -214,6 +216,56 @@ path, value, severity and message, so I could turn it into a pandas table with a
 
 On the real data both runs conform, but with reasoning `CourseShape` also checks RDF Fundamentals, whose Course
 type is only inferred. So: validate the raw data for type checks like `sh:class`, and reason first when targets
-depend on inferred types. To make OWL itself reject "a course used as a skill", the ontology would need
-`sg:Course owl:disjointWith sg:Skill`.
+depend on inferred types. To make OWL itself reject "a course used as a skill", the ontology needs
+`sg:Course owl:disjointWith sg:Skill`. Phase 5 adds that axiom.
+
+### Phase 5 — HermiT, disjointness and consistency
+
+The ontology now states my Phase 1 modelling decision as an axiom: `sg:Course owl:disjointWith sg:Skill`.
+It also declares `owl:AllDisjointClasses` for Person, Role, Skill and Course, so no individual can be two of them.
+[`notebooks/05_owlready2_reasoning.ipynb`](notebooks/05_owlready2_reasoning.ipynb) runs **HermiT** through owlready2's
+`sync_reasoner()` (Java is now installed) and compares it with owlrl from Phase 3.
+
+**Same answers on the real data.** HermiT and owlrl agree on all 24 facts compared: the defined class, the types
+inferred from domain, and the transitive and inverse prerequisite links. Everything the real data needs is inside OWL 2 RL.
+
+**Disjointness turns a silent fix into a contradiction.** Before Phase 5, "DataAnalyst requires IntroToSPARQL" made the
+reasoner conclude IntroToSPARQL is *also* a Skill (open world: find a reading that works). Now Course and Skill can't
+overlap, so no reading works, and the ontology is **inconsistent**.
+
+**Consistency vs validity.**
+- *Consistent* (OWL) means the axioms and facts don't contradict each other: at least one possible world makes them all true.
+- *Valid* (SHACL) means the data meets my rules about what must be recorded.
+
+Eve with no role is consistent but invalid. IntroToSPARQL being a Course and a Skill is a contradiction, so the data
+isn't consistent.
+
+**One contradiction breaks everything.** In classical logic a contradiction implies every statement, so every inference
+becomes meaningless. HermiT raises `OwlReadyInconsistentOntologyError` and returns no results at all, even for records
+unrelated to the clash. Its message is empty: it proves there's a contradiction, not where. Removing one broken record
+at a time showed DataAnalyst was the cause.
+
+**The two reasoners report it differently.** HermiT refuses to continue. owlrl applies its disjointness rule, adds an error
+triple that names IntroToSPARQL, and keeps going.
+
+**SHACL needs a consistency check first.** The Phase 4 "with reasoning" SHACL report didn't change: pySHACL runs owlrl
+but ignores its error triples, so DataAnalyst still passes `sh:class sg:Skill`. The fix is in the pipeline:
+check consistency with the reasoner, stop if it fails, then validate.
+
+**OWL 2 DL vs OWL 2 RL, tableau vs rules.**
+
+| | owlrl | HermiT |
+|---|---|---|
+| Language | OWL 2 RL, a subset chosen so that rules can do the reasoning | OWL 2 DL, the full decidable language |
+| Method | forward chaining: apply if-then rules until nothing new appears | tableau (hypertableau): try to build a model, branching on every "or", and fail if every branch clashes |
+| Strengths | simple, pure Python, scales to large data, keeps going on errors | complete for OWL 2 DL: unions, reasoning by cases, full class classification |
+| Weakness | misses inferences outside RL | needs Java, can be slow on big or very expressive ontologies, all-or-nothing on contradictions |
+
+**HermiT can reason by cases; owlrl can't.** In the notebook I typed a demo skill Datalog as
+`ProgrammingSkill ⊔ QuerySkill` ("one or the other, not saying which"). HermiT concludes Datalog is a Skill,
+because both branches lead there. owlrl only knows it's a `Thing`, because no rule matches a union type.
+
+**When to use which.** Use a rule reasoner (owlrl, or a triple store's built-in RL/RDFS reasoning) for large data and
+pipelines that must keep running. Use a DL reasoner (HermiT) while designing an ontology, to classify classes, check
+consistency and catch modelling mistakes. Either way, check consistency before trusting inferences or validating with them.
 
