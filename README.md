@@ -28,8 +28,8 @@ pip install -r requirements.txt
 - [x] **Phase 1** — Repo setup + a hand-written Turtle file (30 triples)
 - [x] **Phase 2** — Load and query the graph with rdflib + SPARQL
 - [x] **Phase 3** — Define an ontology (classes, properties) with OWL and run a reasoner
-- [ ] **Phase 4** — Validate data with SHACL shapes
-- [ ] Phase 5 — Reasoning with owlready2
+- [x] **Phase 4** — Validate data with SHACL shapes
+- [ ] **Phase 5** — Reasoning with owlready2
 - [ ] Phase 6 — Interactive visualization with pyvis
 
 ## What I learned
@@ -168,4 +168,52 @@ way: learn SQL before SPARQL.
 reasoner for the OWL 2 RL profile. OWL 2 RL is a subset of OWL that can be run as forward-chaining rules: it applies
 rules until no new triples appear. It covers everything this ontology uses. HermiT supports all of OWL 2 DL, so it can
 handle definitions that rules can't express.
+
+### Phase 4 — Validating the data with SHACL
+
+[`ontology/skillgraph.shapes.ttl`](ontology/skillgraph.shapes.ttl) holds four SHACL shapes (Person, Role, Course, Skill)
+plus a SPARQL-based rule. [`data/broken_examples.ttl`](data/broken_examples.ttl) holds five deliberately bad records.
+[`notebooks/04_shacl_validation.ipynb`](notebooks/04_shacl_validation.ipynb) validates both with pySHACL and compares
+validating with and without owlrl reasoning first. The real data conforms in both cases.
+
+**OWL infers, SHACL validates.** The OWL ontology answers "what follows from this data?" under the open world,
+so missing facts are just unknown. SHACL answers "does this data meet my rules?" under the closed world, so a
+missing role is an error. The same schema idea ("hasSkill points at a Skill") means different things in each:
+OWL's `rdfs:range` *infers* the value is a Skill, while SHACL's `sh:class` *checks* that it already says so.
+
+**Shapes.** A **node shape** is a set of rules for one kind of node. Its **target** says which nodes to check:
+`sh:targetClass sg:Person` checks every instance of Person. Inside it, each **property shape** (`sh:property`,
+with an `sh:path`) constrains the values of one property:
+
+| Constraint | Meaning | Used for |
+|---|---|---|
+| `sh:minCount` / `sh:maxCount` | how many values the property must have | exactly one label, at least 2 required skills |
+| `sh:class` | every value must be an instance of this class | `hasSkill` values must be Skills |
+| `sh:datatype` | every value must be a literal of this datatype | labels must be `xsd:string` |
+| `sh:sparql` | a SPARQL query that returns one row per problem | a skill can't be its own prerequisite |
+
+**Severity.** Every result has a severity: `sh:Violation` (the default), `sh:Warning` or `sh:Info`. I made
+"person has no skills" a Warning. Under the SHACL standard *any* result makes `conforms` false; pySHACL's
+`allow_warnings=True` lets Warnings through.
+
+**The report is data too.** pySHACL returns the validation report as an RDF graph. Each result has a focus node,
+path, value, severity and message, so I could turn it into a pandas table with a few lines of Python.
+
+**Targets only see what is written.** Ghost has no role, but was written without `a sg:Person`, so
+`PersonShape` never selected it. SHACL only checks the nodes a target picks out.
+
+**Reasoning before validating changes the answer in both directions:**
+
+| Record | Problem | Without reasoning | With reasoning |
+|---|---|---|---|
+| Eve | no role (Violation), no skills (Warning) | caught | caught |
+| DataAnalyst | requires a Course instead of a Skill | **caught** | missed: range of `requiresSkill` makes IntroToSPARQL a Skill |
+| MysteryCourse | no label | caught | caught |
+| OWL | prerequisite of itself (SPARQL constraint) | caught | caught |
+| Ghost | no role, and untyped | missed: not targeted | **caught**: domain of `hasSkill` makes Ghost a Person |
+
+On the real data both runs conform, but with reasoning `CourseShape` also checks RDF Fundamentals, whose Course
+type is only inferred. So: validate the raw data for type checks like `sh:class`, and reason first when targets
+depend on inferred types. To make OWL itself reject "a course used as a skill", the ontology would need
+`sg:Course owl:disjointWith sg:Skill`.
 

@@ -1,0 +1,140 @@
+# SkillGraph SHACL shapes (Phase 4)
+#
+# The OWL ontology (skillgraph.owl.ttl) describes what things ARE and lets a
+# reasoner derive new facts. These shapes describe what the data MUST LOOK
+# LIKE, and pySHACL reports every place where it doesn't.
+#
+#   NodeShape      = rules about one kind of node (picked out by a target)
+#   PropertyShape  = rules about the values of one property on that node
+#   sh:targetClass = "apply this shape to every instance of this class"
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sh:   <http://www.w3.org/ns/shacl#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+# Prefix declarations used inside the SPARQL constraint below.
+<http://example.org/skillgraph/shapes> a owl:Ontology ;
+    rdfs:label "SkillGraph SHACL shapes" ;
+    sh:declare [
+        sh:prefix    "sg" ;
+        sh:namespace "http://example.org/skillgraph#"^^xsd:anyURI
+    ] .
+
+# =====================================================================
+# Person
+# =====================================================================
+
+sg:PersonShape a sh:NodeShape ;
+    sh:targetClass sg:Person ;
+    rdfs:comment "Every person needs exactly one name, at least one role, and skills that are real Skills." ;
+
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:maxCount 1 ;
+        sh:datatype xsd:string ;
+        sh:message "A person must have exactly one rdfs:label, and it must be a plain string." ;
+    ] ;
+
+    sh:property [
+        sh:path sg:hasRole ;
+        sh:minCount 1 ;
+        sh:message "A person must have at least one sg:hasRole." ;
+    ] ;
+
+    sh:property [
+        sh:path sg:hasSkill ;
+        sh:class sg:Skill ;
+        sh:message "Every sg:hasSkill value must be an instance of sg:Skill." ;
+    ] ;
+
+    # Not an error, just worth knowing: severity Warning instead of the default Violation.
+    sh:property [
+        sh:path sg:hasSkill ;
+        sh:minCount 1 ;
+        sh:severity sh:Warning ;
+        sh:message "This person has no skills recorded yet." ;
+    ] .
+
+# =====================================================================
+# Role
+# =====================================================================
+
+sg:RoleShape a sh:NodeShape ;
+    sh:targetClass sg:Role ;
+    rdfs:comment "Every role needs a name and at least two required skills, all of which are real Skills." ;
+
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "A role must have an rdfs:label." ;
+    ] ;
+
+    sh:property [
+        sh:path sg:requiresSkill ;
+        sh:minCount 2 ;
+        sh:message "A role must require at least 2 skills (sg:requiresSkill)." ;
+    ] ;
+
+    sh:property [
+        sh:path sg:requiresSkill ;
+        sh:class sg:Skill ;
+        sh:message "Every sg:requiresSkill value must be an instance of sg:Skill." ;
+    ] .
+
+# =====================================================================
+# Course
+# =====================================================================
+
+sg:CourseShape a sh:NodeShape ;
+    sh:targetClass sg:Course ;
+    rdfs:comment "Every course needs a name and must teach at least one real Skill." ;
+
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "A course must have an rdfs:label." ;
+    ] ;
+
+    sh:property [
+        sh:path sg:teaches ;
+        sh:minCount 1 ;
+        sh:class sg:Skill ;
+        sh:message "A course must teach (sg:teaches) at least one value, and every value must be an sg:Skill." ;
+    ] .
+
+# =====================================================================
+# Skill
+# =====================================================================
+
+sg:SkillShape a sh:NodeShape ;
+    sh:targetClass sg:Skill ;
+    rdfs:comment "Every skill needs a name; its prerequisite links must point at Skills and never at itself." ;
+
+    sh:property [
+        sh:path rdfs:label ;
+        sh:minCount 1 ;
+        sh:message "A skill must have an rdfs:label." ;
+    ] ;
+
+    sh:property [
+        sh:path sg:prerequisiteOf ;
+        sh:class sg:Skill ;
+        sh:message "Every sg:prerequisiteOf value must be an instance of sg:Skill." ;
+    ] ;
+
+    # SPARQL-based constraint: for rules the built-in constraints can't express.
+    # The SELECT returns one row per problem; $this is the node being checked.
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:prefixes <http://example.org/skillgraph/shapes> ;
+        sh:message "A skill cannot be a prerequisite of itself." ;
+        sh:select """
+            SELECT $this (sg:prerequisiteOf AS ?path)
+            WHERE {
+                $this sg:prerequisiteOf $this .
+            }
+        """ ;
+    ] .

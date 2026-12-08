@@ -1,0 +1,33 @@
+# SkillGraph — deliberately BROKEN records (Phase 4)
+#
+# These are meant to be validated together with data/skillgraph.ttl, as if
+# someone had added them to the real graph. Each one breaks a rule in
+# ontology/skillgraph.shapes.ttl. Do not merge this file into the real data.
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+# 1. A person with no role (Violation) and no skills (Warning).
+sg:Eve a sg:Person ;
+    rdfs:label "Eve" .
+
+# 2. A role that "requires" a course instead of a skill.
+#    sg:IntroToSPARQL is a sg:Course in the real data, not a sg:Skill.
+sg:DataAnalyst a sg:Role ;
+    rdfs:label "Data Analyst" ;
+    sg:requiresSkill sg:SQL , sg:IntroToSPARQL .
+
+# 3. A course with no label.
+sg:MysteryCourse a sg:Course ;
+    sg:teaches sg:RDF .
+
+# 4. A skill that is its own prerequisite.
+sg:OWL a sg:Skill ;
+    rdfs:label "OWL" ;
+    sg:prerequisiteOf sg:OWL .
+
+# 5. A hidden problem: a person with no role, but ALSO no "a sg:Person".
+#    sh:targetClass sg:Person can't see Ghost unless a reasoner first infers
+#    the type from the domain of sg:hasSkill.
+sg:Ghost rdfs:label "Ghost" ;
+    sg:hasSkill sg:Python .
