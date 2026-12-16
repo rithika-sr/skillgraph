@@ -38,6 +38,11 @@ class HttpFetcher:
         self.requests = 0
 
     def __call__(self, path: str, params: dict) -> dict:
+        """GET an ESCO API path with query params and return the parsed JSON.
+
+        Served from the disk cache when present; otherwise fetched with up to five
+        attempts (exponential back-off), counted in self.requests, and cached.
+        """
         query = urllib.parse.urlencode(sorted(params.items()), doseq=True)
         url = f"{ESCO_API}/{path}?{query}"
         cached = self.cache_dir / (hashlib.sha1(url.encode()).hexdigest() + ".json")
@@ -157,6 +162,11 @@ def fetch_skills(fetch: Fetch, uris: set[str]) -> dict[str, dict]:
 
 
 def build_slice(fetch: Fetch, roots=ISCO_ROOTS) -> dict:
+    """Fetch the ESCO slice under the given ISCO roots: groups, occupations and their skills.
+
+    Returns a dict with the retrieval date, source, roots, groups, occupations,
+    skills and the skill URIs occupations list but the API did not return.
+    """
     groups, occ_uris = walk_isco(fetch, roots)
     occupations = fetch_occupations(fetch, occ_uris)
     skill_uris = {u for o in occupations.values() for u in o["essential"] + o["optional"]}
@@ -214,6 +224,7 @@ def fetch_all_skills(fetch: Fetch, version: str = "v1.1.0") -> list[dict]:
 
 
 def main() -> None:
+    """Fetch the ESCO slice (cached) and write data/raw/esco/esco_slice.json."""
     fetcher = HttpFetcher(RAW / "esco" / "cache")
     data = build_slice(fetcher)
     out = RAW / "esco" / "esco_slice.json"

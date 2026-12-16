@@ -43,6 +43,7 @@ def onet() -> Path:
 
 
 def crosswalk() -> Path:
+    """Download the ESCO-O*NET crosswalk CSV unless already present; return its path."""
     dest = RAW / "crosswalk" / "esco_onet_crosswalk.csv"
     _get(CROSSWALK_CSV, dest)
     return dest
@@ -59,6 +60,7 @@ def benchmark() -> None:
 
 
 def esco_all_skills() -> None:
+    """Fetch every ESCO v1.1.0 skill through the cached API and save it as JSON, unless already present."""
     dest = RAW / "esco" / "esco_skills_v1.1.0.json"
     if dest.exists():
         print(f"  have {dest.name}")
@@ -69,6 +71,7 @@ def esco_all_skills() -> None:
 
 
 def main() -> None:
+    """Download all raw data into data/raw/, skipping files already there."""
     print("O*NET:")
     onet()
     print("ESCO-O*NET crosswalk:")

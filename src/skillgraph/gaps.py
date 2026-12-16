@@ -52,6 +52,7 @@ def select(store: Store, query: str) -> list[dict]:
 
 
 def find_occupation(store: Store, label: str) -> str:
+    """IRI of the ESCO occupation with this label (case-insensitive); exits if there is none."""
     rows = select(
         store,
         f"""SELECT ?o WHERE {{ ?o a sg:EscoOccupation ; rdfs:label ?l .
@@ -92,6 +93,7 @@ def gap(store: Store, person: str, occupation: str) -> list[dict]:
 
 
 def status(row: dict) -> str:
+    """How a gap row is covered: "held", "via narrower" or "missing"."""
     if row["direct"]:
         return "held"
     if row["via"]:
@@ -178,6 +180,7 @@ def onet_view(store: Store, occupation: str, limit: int = 10) -> dict:
 
 
 def software_gap(store: Store, person: str, software: list[dict]) -> list[dict]:
+    """The O*NET software rows, each marked with whether the person has that software as a skill."""
     held = {
         r["sw"]
         for r in select(store, f"SELECT ?sw WHERE {{ <{person}> sg:hasSkill ?sw . ?sw a sg:Software }}")
@@ -205,6 +208,7 @@ def _print_gap(rows: list[dict]) -> None:
 
 
 def main() -> None:
+    """Print a person's skill gap for an occupation, nearest occupations, or transferable skills."""
     from .pipeline import open_store
 
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

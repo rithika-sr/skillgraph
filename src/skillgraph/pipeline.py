@@ -29,11 +29,13 @@ PROFILES = sorted((ROOT / "data" / "profiles").glob("*.ttl"))
 
 
 def fail(message: str) -> None:
+    """Print a STOP message to stderr and exit with status 1."""
     print(f"STOP: {message}", file=sys.stderr)
     sys.exit(1)
 
 
 def validate(g: Graph) -> tuple[bool, str, float]:
+    """SHACL-validate g against the real-data shapes; return (conforms, report text, seconds)."""
     start = time.perf_counter()
     conforms, _, text = pyshacl.validate(
         g,
@@ -56,6 +58,7 @@ def open_store(nt: Path = BUILD / "real.nt", reasoned: bool = True) -> tuple[Sto
 
 
 def main() -> None:
+    """Convert, validate, reason and consistency-check the real graph; write real.nt and stats.json."""
     BUILD.mkdir(parents=True, exist_ok=True)
     stats: dict = {}
 

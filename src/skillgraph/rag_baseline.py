@@ -165,6 +165,11 @@ Answer in JSON: {{"answers": ["...", "..."]}}"""
 
 
 class RAG:
+    """Plain RAG over one text document per graph entity, answered by the LLM.
+
+    Document embeddings are cached in data/build/embeddings/.
+    """
+
     def __init__(self, store, llm: Ollama, k: int = 8):
         from sentence_transformers import SentenceTransformer
 
@@ -187,10 +192,12 @@ class RAG:
             np.save(cache, self.vectors)
 
     def retrieve(self, question: str) -> list[str]:
+        """The k documents closest to the question by embedding."""
         q = self.model.encode([self.prefix + question], normalize_embeddings=True, show_progress_bar=False)[0]
         return [self.docs[i] for i in np.argsort(-(self.vectors @ q))[: self.k]]
 
     def ask(self, question: str) -> list:
+        """Answer a question from the retrieved documents with one LLM call; returns the list of answers."""
         docs = "\n\n".join(f"[{n}] {d}" for n, d in enumerate(self.retrieve(question), 1))
         answers = self.llm.json(ANSWER_PROMPT.format(documents=docs, question=question)).get("answers", [])
         return answers if isinstance(answers, list) else [answers]

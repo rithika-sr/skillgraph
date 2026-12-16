@@ -32,6 +32,7 @@ XSD = "http://www.w3.org/2001/XMLSchema#"
 
 
 def sg(name: str) -> NamedNode:
+    """The SkillGraph ontology term with this local name."""
     return NamedNode(SG + name)
 
 
@@ -123,6 +124,10 @@ WHERE {
 
 
 def main() -> None:
+    """Extract skills from the TECH test sentences and write them to data/build/mentions.nq.
+
+    With --demand, also print the skills and occupations the ads ask for most.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="qwen2.5:7b")
     ap.add_argument("--embed", default="bge:label")

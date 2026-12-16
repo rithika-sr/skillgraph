@@ -44,6 +44,7 @@ def norm(label: str) -> str:
 
 
 def load_skills(path: Path = SKILLS_FILE) -> list[dict]:
+    """The ESCO skills JSON written by download.esco_all_skills."""
     return json.loads(path.read_text())
 
 
@@ -52,6 +53,8 @@ def load_skills(path: Path = SKILLS_FILE) -> list[dict]:
 
 @dataclass
 class Example:
+    """One TECH sentence and its gold ESCO skill labels."""
+
     sentence: str
     gold: set[str]  # normalised ESCO labels
 
@@ -108,6 +111,7 @@ class SkillIndex:
         return skill["label"]
 
     def encode(self, texts: list[str]) -> np.ndarray:
+        """Normalised float32 embeddings of texts, with the model's query prefix added."""
         return self.model.encode(
             [self.prefix + t for t in texts],
             batch_size=64,
