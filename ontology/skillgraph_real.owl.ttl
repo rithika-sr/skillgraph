@@ -1,0 +1,189 @@
+# SkillGraph ontology, real-data extension
+#
+# Load together with skillgraph.owl.ttl. It adds what ESCO and O*NET need and
+# the hand-written dataset doesn't: occupations from two classifications, the
+# ESCO skill hierarchy, O*NET's importance and level ratings, and software.
+#
+# Real resources keep their own identifiers: ESCO URIs as published by the
+# European Commission, and O*NET OnLine pages for O*NET occupations and skills.
+# Only things with no official identifier (software examples, ratings) get one
+# from this project.
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+<http://example.org/skillgraph/real> a owl:Ontology ;
+    owl:imports <http://example.org/skillgraph> ;
+    rdfs:label "SkillGraph ontology: real-data extension" ;
+    rdfs:comment "Classes and properties for ESCO occupations and skills, O*NET occupations, skill ratings and software." .
+
+# =====================================================================
+# Occupations: roles from a published classification
+# =====================================================================
+
+sg:Occupation a owl:Class ;
+    rdfs:subClassOf sg:Role ;
+    rdfs:label "Occupation" ;
+    rdfs:comment "A role defined by a published occupational classification." .
+
+sg:EscoOccupation a owl:Class ;
+    rdfs:subClassOf sg:Occupation ;
+    rdfs:label "ESCO occupation" ;
+    rdfs:comment "An occupation in ESCO, the European Commission's classification of skills, competences and occupations." .
+
+sg:OnetOccupation a owl:Class ;
+    rdfs:subClassOf sg:Occupation ;
+    rdfs:label "O*NET occupation" ;
+    rdfs:comment "An occupation in O*NET-SOC, the US Department of Labor's occupational taxonomy." .
+
+sg:IscoGroup a owl:Class ;
+    rdfs:label "ISCO group" ;
+    rdfs:comment "A group in ISCO-08, the international standard classification of occupations that ESCO builds on." .
+
+# =====================================================================
+# Skills
+# =====================================================================
+
+sg:Knowledge a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Knowledge" ;
+    rdfs:comment "ESCO knowledge: a body of facts and theory, such as 'statistics'." .
+
+sg:Competence a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Skill or competence" ;
+    rdfs:comment "ESCO skill/competence: the ability to apply knowledge, such as 'perform data analysis'." .
+
+sg:OnetSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "O*NET skill" ;
+    rdfs:comment "A skill descriptor from O*NET's content model, such as Programming or Critical Thinking." .
+
+sg:Software a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Software" ;
+    rdfs:comment "A named software product an occupation uses, from O*NET's Software Skills (e.g. Apache Kafka)." .
+
+sg:SkillGroup a owl:Class ;
+    rdfs:label "Skill group" ;
+    rdfs:comment "A grouping of skills: an ESCO skill group or education field, an O*NET skill category, or an O*NET software category." .
+
+sg:SkillRating a owl:Class ;
+    rdfs:label "Skill rating" ;
+    rdfs:comment "How important a skill is for an occupation, and at what level, as rated by O*NET. One node per occupation and skill (an n-ary relation)." .
+
+# The new classes can't overlap the original four, or each other.
+[] a owl:AllDisjointClasses ;
+    owl:members ( sg:Person sg:Role sg:Skill sg:Course sg:IscoGroup sg:SkillGroup sg:SkillRating ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( sg:Knowledge sg:Competence sg:OnetSkill sg:Software ) .
+
+# =====================================================================
+# Object properties
+# =====================================================================
+
+sg:optionalSkill a owl:ObjectProperty ;
+    rdfs:domain sg:Role ;
+    rdfs:range sg:Skill ;
+    rdfs:label "optional skill" ;
+    rdfs:comment "A skill that is useful but not required for a role (ESCO's 'optional'). Essential skills use sg:requiresSkill." .
+
+sg:usesSoftware a owl:ObjectProperty ;
+    rdfs:domain sg:Occupation ;
+    rdfs:range sg:Software ;
+    rdfs:label "uses software" ;
+    rdfs:comment "An occupation uses this software in its work (O*NET)." .
+
+sg:inDemandSoftware a owl:ObjectProperty ;
+    rdfs:subPropertyOf sg:usesSoftware ;
+    rdfs:label "in-demand software" ;
+    rdfs:comment "Software that O*NET flags as frequently requested in this occupation's job postings. A sub-property: every in-demand link is also a uses-software link." .
+
+sg:broaderSkill a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain sg:Skill ;
+    rdfs:range sg:Skill ;
+    rdfs:label "broader skill" ;
+    rdfs:comment "A more general skill: 'Python (computer programming)' has the broader skill 'computer programming'. Transitive." .
+
+sg:inGroup a owl:ObjectProperty ;
+    rdfs:range sg:SkillGroup ;
+    rdfs:label "in group" ;
+    rdfs:comment "Links a skill to a group it belongs to." .
+
+sg:iscoGroup a owl:ObjectProperty ;
+    rdfs:domain sg:EscoOccupation ;
+    rdfs:range sg:IscoGroup ;
+    rdfs:label "ISCO group" ;
+    rdfs:comment "Links an ESCO occupation to its ISCO-08 unit group." .
+
+sg:broaderGroup a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain sg:IscoGroup ;
+    rdfs:range sg:IscoGroup ;
+    rdfs:label "broader group" ;
+    rdfs:comment "Links an ISCO group to the group above it. Transitive." .
+
+sg:broaderOccupation a owl:ObjectProperty ;
+    rdfs:domain sg:Occupation ;
+    rdfs:range sg:Occupation ;
+    rdfs:label "broader occupation" ;
+    rdfs:comment "Links an ESCO occupation to the more general occupation it specialises." .
+
+sg:ratedFor a owl:ObjectProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range sg:OnetOccupation ;
+    rdfs:label "rated for" ;
+    rdfs:comment "The occupation a skill rating is about." .
+
+sg:ratedSkill a owl:ObjectProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range sg:OnetSkill ;
+    rdfs:label "rated skill" ;
+    rdfs:comment "The skill a skill rating is about." .
+
+# =====================================================================
+# Data properties
+# =====================================================================
+
+sg:importance a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "importance" ;
+    rdfs:comment "O*NET importance, from 1 (not important) to 5 (extremely important)." .
+
+sg:level a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "level" ;
+    rdfs:comment "O*NET level, from 0 to 7: how much of the skill the occupation needs." .
+
+sg:hotTechnology a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:Software ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "hot technology" ;
+    rdfs:comment "O*NET's flag for software frequently requested across employers' job postings." .
+
+sg:reuseLevel a owl:DatatypeProperty ;
+    rdfs:domain sg:Skill ;
+    rdfs:range xsd:string ;
+    rdfs:label "reuse level" ;
+    rdfs:comment "ESCO's reuse level: transversal, cross-sector, sector-specific or occupation-specific." .
+
+sg:code a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "code" ;
+    rdfs:comment "A classification code: ISCO-08, ESCO occupation code, O*NET-SOC code or O*NET element ID." .
+
+# =====================================================================
+# Annotation properties (SKOS), kept out of reasoning to stay in OWL 2 DL
+# =====================================================================
+
+skos:broadMatch a owl:AnnotationProperty ;
+    rdfs:comment "The object is a broader concept in another classification (used for the ESCO-O*NET crosswalk)." .
+skos:narrowMatch a owl:AnnotationProperty ;
+    rdfs:comment "The object is a narrower concept in another classification (used for the ESCO-O*NET crosswalk)." .
+skos:altLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .

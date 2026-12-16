@@ -30,6 +30,47 @@ The result is checked against an independent SPARQL calculation in [`src/check_e
 <tr><td align="center">Gap analysis and learning path</td><td align="center">SPARQL console (Oxigraph in WebAssembly)</td></tr>
 </table>
 
+## On real data: ESCO + O*NET
+
+The same ontology, reasoning and validation, run on two official skills classifications instead of hand-written data:
+
+| Source | What's loaded |
+|---|---|
+| [ESCO](https://esco.ec.europa.eu/) (European Commission), via its public API | 78 ICT, data and statistics occupations (ISCO 25, 351, 2120), their 1,422 essential and 2,916 optional skill links, 880 skills with ESCO's skill hierarchy |
+| [O\*NET 31.1](https://www.onetcenter.org/database.html) (US Department of Labor, CC BY 4.0) | all 1,016 occupations, 31,850 importance ratings and 31,693 level ratings, 8,753 named software products (2,387 flagged in-demand for an occupation) |
+| [ESCO–O\*NET crosswalk](https://esco.ec.europa.eu/en/use-esco/other-crosswalks) (ESCO + US DOL) | 118 links: 66 of the 78 ESCO occupations get at least one O\*NET match |
+
+**244K triples**, linked to the hand-written graph through its existing ESCO links (9 of its 12 land in this slice).
+Real resources keep their official identifiers: ESCO URIs, and O\*NET OnLine pages for O\*NET occupations and skills.
+
+**Results (measured on a laptop, Apple silicon):**
+
+| | |
+|---|---|
+| Convert raw downloads to RDF | 5.4 s |
+| SHACL validation of all 244K triples | 7.5 s, conforms (it caught two real modelling bugs first, below) |
+| Reasoning with targeted SPARQL rules in [Oxigraph](https://github.com/oxigraph/oxigraph) | **0.62 s**, +14.7K facts |
+| Reasoning with owlrl (full OWL 2 RL) | 81.2 s |
+| Same facts? | **Yes:** both derive the same 168,290 facts about individuals ([`benchmark.py`](src/skillgraph/benchmark.py)) |
+
+**A real gap analysis.** A synthetic sample profile ([`data/profiles/sample_analyst.ttl`](data/profiles/sample_analyst.ttl))
+against ESCO's *data scientist*:
+
+```
+$ make gap
+Essential skills (23): 8 held, 3 via narrower, 12 missing
+  via narrower  query languages  (via SPARQL)
+  missing       report analysis results
+  ...
+O*NET, through the crosswalk: Data Scientists (15-2051.00, exactMatch)
+  Most important O*NET skills: Mathematics 4.38, Critical Thinking 4.25, Reading Comprehension 3.88 ...
+  In-demand software (19), held / missing: Python held, PyTorch missing, Snowflake missing ...
+Closest ESCO occupations: data analyst 54%, data scientist 48%, data quality specialist 33% ...
+```
+
+"Via narrower" is the reasoner at work: the profile lists SPARQL, ESCO says SPARQL's broader skill is *query languages*,
+and `sg:broaderSkill` is transitive, so a chain of any length counts.
+
 ## What this project shows
 
 | Topic | Where | In one line |
@@ -42,6 +83,7 @@ The result is checked against an independent SPARQL calculation in [`src/check_e
 | **HermiT vs owlrl** | [notebook 05](notebooks/05_owlready2_reasoning.ipynb) | A tableau OWL 2 DL reasoner vs a rule-based OWL 2 RL one: same answers here, different behaviour on contradictions and "or" |
 | **Open vs closed world** | notebooks 03–05, the Explorer's About tab | OWL infers from what's stated; SHACL and the gap analysis treat what's missing as missing |
 | **A checked data pipeline** | [`src/export.py`](src/export.py) | Reason, then refuse to publish if the data is inconsistent, fails SHACL or has a prerequisite cycle |
+| **Real data at scale** | [`src/skillgraph/`](src/skillgraph/) | ESCO + O\*NET + crosswalk, 244K triples; SPARQL-rule reasoning checked fact-for-fact against owlrl, 130× faster |
 | **Web app** | [`docs/index.html`](docs/index.html) | Vanilla JS, Cytoscape.js + fcose, Oxigraph (WebAssembly), light/dark, responsive; no build step, no server |
 
 **Stack:** Python · [rdflib](https://rdflib.readthedocs.io/) · [owlrl](https://owl-rl.readthedocs.io/) ·
@@ -77,6 +119,16 @@ python src/check_explorer.py                                         # against y
 python src/check_explorer.py --live --media                          # against GitHub Pages, and refresh the screenshots and GIF
 ```
 
+**Real data** (about 45 MB into `data/raw/`, which git ignores: the 13 MB O\*NET zip, the 3 MB crosswalk and about 27 MB of cached ESCO API responses; the API needs no key):
+
+```bash
+make data        # ESCO slice from the API (cached), O*NET 31.1, the crosswalk
+make build       # convert -> SHACL gate -> reason -> consistency gate
+make gap         # the sample profile vs ESCO's data scientist
+make benchmark   # SPARQL rules vs owlrl (owlrl takes about 1.5 minutes)
+make test        # offline tests on synthetic fixtures; CI runs these
+```
+
 To try the Explorer locally, serve the folder (it loads its data with `fetch`, which browsers block for `file://` pages):
 
 ```bash
@@ -86,12 +138,15 @@ python -m http.server --directory docs 8000
 ## Project layout
 
 ```
-data/        RDF data (Turtle): the core teaching graph, the extended Explorer dataset, and deliberately broken examples
-ontology/    OWL ontology (the schema) and SHACL shapes (the validation rules)
+data/        RDF data (Turtle): the core teaching graph, the extended Explorer dataset, deliberately broken examples,
+             and a synthetic sample profile (profiles/); downloads go to raw/ and build output to build/, both ignored
+ontology/    OWL ontology (the schema) and SHACL shapes (the validation rules), each with a real-data extension
 queries/     SPARQL queries (.rq), each with a comment explaining it; also the Explorer's example queries
 notebooks/   One notebook per phase, with outputs saved
 src/         export.py (data for the Explorer), check_explorer.py (browser tests + media),
              visualize.py and screenshot.py (the classic pyvis view)
+src/skillgraph/  real data: download, to_rdf, pipeline (gates), reason (SPARQL rules), gaps, benchmark
+tests/       pytest, on synthetic fixtures (no network)
 docs/        GitHub Pages: the Explorer (index.html), its data (data/), the classic view, screenshots
 ```
 
@@ -104,6 +159,8 @@ docs/        GitHub Pages: the Explorer (index.html), its data (data/), the clas
 - [x] **Phase 5** — Reasoning with owlready2 and HermiT, plus disjointness
 - [x] **Phase 6** — Interactive visualization with pyvis, and a recruiter-friendly README
 - [x] **Phase 7** — The SkillGraph Explorer: a richer dataset with ESCO links, a checked export step, and a single-page app with gap analysis and in-browser SPARQL
+- [x] **Phase 8** — Real data: ESCO + O\*NET + their crosswalk in Oxigraph, SPARQL-rule reasoning verified against owlrl, SHACL gates, tests and CI
+- [ ] **Next** — skills extracted from job postings with an LLM, linked to ESCO and scored against a labelled benchmark
 
 ## What I learned
 
@@ -415,3 +472,45 @@ matters: AI Engineer has no holder, and the row stays with an empty column inste
 **Test the real thing.** The check script runs the same assertions against a local copy (served through Playwright,
 no server needed) and the live GitHub Pages URL: all nodes render, the gaps match SPARQL, the console runs queries in
 Oxigraph, dark mode and a 390px mobile layout work, and there are no console errors.
+
+### Phase 8 — Real data: ESCO and O\*NET
+
+[`src/skillgraph/`](src/skillgraph/) downloads three official sources, converts them with the same ontology
+([`skillgraph_real.owl.ttl`](ontology/skillgraph_real.owl.ttl) adds what they need), validates, reasons and answers
+gap questions. Raw files are never committed: `make data` fetches them, and every ESCO API response is cached.
+The API returns some lists in a different order on each call, so the loader sorts them: two independent fetches
+produce byte-identical slices.
+
+**Keep the official identifiers.** ESCO URIs are used as published, so anyone can look up `esco:…/skill/ccd0a1d9…` and
+get "Python (computer programming)". O\*NET has no URIs, so its occupations and skills use their O\*NET OnLine pages.
+Only things with no identifier anywhere (software products, ratings) get one from this project.
+
+**Ratings need an n-ary relation.** "Data Scientists need Mathematics at importance 4.38, level 5.0" has three parts,
+and a triple has two ends. Each rating becomes its own node (`sg:SkillRating`) with `ratedFor`, `ratedSkill`,
+`importance` and `level`. Rows O\*NET marks "recommend suppress" (too few or unreliable responses) are skipped.
+
+**The crosswalk has a direction.** In a row like *Transportation Managers · broadMatch · import export manager in
+household goods*, the O\*NET occupation is the broader one. Reading a few rows of each kind settled that before
+writing any triples.
+
+**SHACL earned its place on day one.** On the first full build it found two real bugs:
+- "C", "C++" and "C#" all became `software/c`, so one node had three labels (`sh:maxCount 1` on `rdfs:label`).
+  Identifiers now spell out `+` and `#`, and the loader raises if two names ever share one.
+- 10 specialised ESCO occupations have no ISCO group, because they sit under a broader occupation instead. That's
+  ESCO's design, not bad data, so the shape now uses `sh:or`: an ISCO group *or* a broader occupation.
+
+**Reason with the rules you use.** owlrl applies all of OWL 2 RL to every triple: 0.3 s on the hand-written graph,
+81 s and about 0.5 GB on the real one. The ontology only uses six kinds of rule (subclass, sub-property,
+domain/range, inverse, transitive, one defined-class pattern), so [`reason.py`](src/skillgraph/reason.py) runs those as
+SPARQL updates in Oxigraph until a round adds nothing: 0.62 s. The speed only counts if the answers match, so
+[`benchmark.py`](src/skillgraph/benchmark.py) compares the facts both produce about individuals (types and links),
+leaving out OWL bookkeeping like `owl:sameAs x x` that nothing queries. They are identical on both graphs (590 and
+168,290 facts), and a test keeps it that way. The trade-off: add an OWL feature to the ontology and you must add its rule.
+
+**Hierarchies change what "has the skill" means.** A strict gap says the profile lacks *query languages*. With
+ESCO's hierarchy and a transitive `broaderSkill`, SPARQL covers it. The report shows "held", "via narrower" and
+"missing" separately, so the reader can decide how much a narrower skill should count.
+
+**What real data doesn't have.** ESCO and O\*NET have no prerequisite links, so the topologically sorted learning path
+from Phase 7 still runs only on the hand-written graph. On real data, missing skills are ranked by essential vs optional,
+by how many occupations need them, and by O\*NET importance.
