@@ -7,7 +7,7 @@
 #   we then follow both nodes to their human-readable rdfs:label.
 #   One result row per (person, skill) pair, so Ada appears twice.
 
-PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX sg:   <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?personName ?skillName

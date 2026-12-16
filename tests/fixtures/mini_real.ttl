@@ -1,7 +1,7 @@
 # SYNTHETIC fixture for tests: a tiny graph in the shape the real loaders
 # write. Not ESCO or O*NET data.
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix ex:   <http://example.org/test/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .

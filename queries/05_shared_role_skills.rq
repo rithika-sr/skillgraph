@@ -8,7 +8,7 @@
 #   so this is an intersection. Here the subjects are fixed URIs rather than
 #   variables: you can mix constants and variables freely in a pattern.
 
-PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX sg:   <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?skillName

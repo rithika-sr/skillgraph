@@ -4,7 +4,7 @@
 # someone had added them to the real graph. Each one breaks a rule in
 # ontology/skillgraph.shapes.ttl. Do not merge this file into the real data.
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 # 1. A person with no role (Violation) and no skills (Warning).

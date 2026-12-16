@@ -5,7 +5,7 @@
 #   ,  = "same subject and predicate, next object"
 #   a  = shorthand for rdf:type ("is a")
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
 # ---------- People ----------

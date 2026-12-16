@@ -81,7 +81,7 @@ def test_onet_view_prefers_exact_matches(store):
 def _validate(extra: str = "") -> bool:
     g = Graph().parse(FIXTURE)
     g.parse(
-        data="@prefix sg: <http://example.org/skillgraph#> . @prefix ex: <http://example.org/test/> . "
+        data="@prefix sg: <https://rithika-sr.github.io/skillgraph/ontology#> . @prefix ex: <http://example.org/test/> . "
         "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> . " + extra,
         format="turtle",
     )

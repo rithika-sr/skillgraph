@@ -25,7 +25,7 @@ LOCAL = "http://skillgraph.test/"
 PAIRS = [("Ben", "AIEngineer"), ("Chloe", "DataScientist"), ("Ben", "KnowledgeEngineer")]
 
 EXPECTED_GAP = """
-PREFIX sg: <http://example.org/skillgraph#>
+PREFIX sg: <https://rithika-sr.github.io/skillgraph/ontology#>
 SELECT ?skill WHERE {
     { sg:%(role)s sg:requiresSkill ?skill }
     UNION
@@ -92,7 +92,7 @@ def main():
             check(set(steps) == want, f"gap {person} -> {role}: {len(steps)} steps match SPARQL ({', '.join(steps)})")
             index = {s: i for i, s in enumerate(steps)}
             bad = [(str(a).split('#')[1], str(b).split('#')[1]) for a, b in reasoned.query(
-                "PREFIX sg: <http://example.org/skillgraph#> SELECT ?a ?b WHERE { ?a sg:prerequisiteOf ?b }")
+                "PREFIX sg: <https://rithika-sr.github.io/skillgraph/ontology#> SELECT ?a ?b WHERE { ?a sg:prerequisiteOf ?b }")
                 if str(a).split('#')[1] in index and str(b).split('#')[1] in index
                 and index[str(a).split('#')[1]] > index[str(b).split('#')[1]]]
             check(not bad, f"gap {person} -> {role}: learning path respects every prerequisite" + (f" (violations: {bad})" if bad else ""))

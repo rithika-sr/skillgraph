@@ -9,15 +9,15 @@
 # Only things with no official identifier (software examples, ratings) get one
 # from this project.
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 
-<http://example.org/skillgraph/real> a owl:Ontology ;
-    owl:imports <http://example.org/skillgraph> ;
+<https://rithika-sr.github.io/skillgraph/ontology/real> a owl:Ontology ;
+    owl:imports <https://rithika-sr.github.io/skillgraph/ontology> ;
     rdfs:label "SkillGraph ontology: real-data extension" ;
     rdfs:comment "Classes and properties for ESCO occupations and skills, O*NET occupations, skill ratings and software." .
 

@@ -19,8 +19,8 @@ from rdflib.namespace import SKOS
 
 from .config import BUILD, ONET_VERSION, RAW
 
-SG = Namespace("http://example.org/skillgraph#")
-SGR = Namespace("http://example.org/skillgraph/real/")  # identifiers this project mints
+SG = Namespace("https://rithika-sr.github.io/skillgraph/ontology#")
+SGR = Namespace("https://rithika-sr.github.io/skillgraph/id/")  # identifiers this project mints
 ONET_OCC = "https://www.onetonline.org/link/summary/"
 ONET_ELEMENT = "https://www.onetonline.org/find/descriptor/result/"
 

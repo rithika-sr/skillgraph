@@ -28,8 +28,8 @@ from .config import ONTOLOGY, REAL_ONTOLOGY
 from .extraction import Ollama
 
 PREFIXES = {
-    "sg": "http://example.org/skillgraph#",
-    "sgr": "http://example.org/skillgraph/real/",
+    "sg": "https://rithika-sr.github.io/skillgraph/ontology#",
+    "sgr": "https://rithika-sr.github.io/skillgraph/id/",
     "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
     "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
     "skos": "http://www.w3.org/2004/02/skos/core#",
@@ -51,7 +51,7 @@ ENTITY_CLASSES = {
     "Person": "person",
     "Course": "course",
 }
-HAND_WRITTEN = "http://example.org/skillgraph#"  # roles and skills of the hand-written graph live here
+HAND_WRITTEN = "https://rithika-sr.github.io/skillgraph/ontology#"  # roles and skills of the hand-written graph live here
 
 
 # ---------------------------------------------------------------- schema
@@ -124,7 +124,7 @@ class EntityIndex:
             + """
             SELECT ?e ?label ?c WHERE {
               ?e rdfs:label ?label ; a ?c .
-              FILTER(STRSTARTS(STR(?c), "http://example.org/skillgraph#"))
+              FILTER(STRSTARTS(STR(?c), "https://rithika-sr.github.io/skillgraph/ontology#"))
             }"""
         )
         best: dict[str, Entity] = {}

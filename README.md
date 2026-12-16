@@ -274,7 +274,7 @@ The graph appears when triples share nodes: Ada has Python, and the Data Enginee
 so both point at the same `sg:Python` node.
 
 **URIs vs literals.**
-- A **URI** like `sg:Python` (short for `<http://example.org/skillgraph#Python>`) is a globally unique
+- A **URI** like `sg:Python` (short for `<https://rithika-sr.github.io/skillgraph/ontology#Python>`) is a globally unique
   identifier for a *thing*. That thing can be the subject of more triples, and other datasets can link
   to it.
 - A **literal** like `"Python"` is just a value: text, a number, a date. It can only be an object,

@@ -22,11 +22,11 @@ import argparse
 from pyoxigraph import Literal, Store
 
 PREFIXES = """
-PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX sg:   <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 """
-PERSON = "http://example.org/skillgraph/real/person/"
+PERSON = "https://rithika-sr.github.io/skillgraph/id/person/"
 
 
 def _value(term):

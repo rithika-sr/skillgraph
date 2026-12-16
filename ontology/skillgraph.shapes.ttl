@@ -8,18 +8,18 @@
 #   PropertyShape  = rules about the values of one property on that node
 #   sh:targetClass = "apply this shape to every instance of this class"
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 
 # Prefix declarations used inside the SPARQL constraint below.
-<http://example.org/skillgraph/shapes> a owl:Ontology ;
+<https://rithika-sr.github.io/skillgraph/shapes> a owl:Ontology ;
     rdfs:label "SkillGraph SHACL shapes" ;
     sh:declare [
         sh:prefix    "sg" ;
-        sh:namespace "http://example.org/skillgraph#"^^xsd:anyURI
+        sh:namespace "https://rithika-sr.github.io/skillgraph/ontology#"^^xsd:anyURI
     ] .
 
 # =====================================================================
@@ -129,7 +129,7 @@ sg:SkillShape a sh:NodeShape ;
     # The SELECT returns one row per problem; $this is the node being checked.
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:prefixes <http://example.org/skillgraph/shapes> ;
+        sh:prefixes <https://rithika-sr.github.io/skillgraph/shapes> ;
         sh:message "A skill cannot be a prerequisite of itself." ;
         sh:select """
             SELECT $this (sg:prerequisiteOf AS ?path)

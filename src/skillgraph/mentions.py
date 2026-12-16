@@ -23,8 +23,8 @@ from .config import BUILD
 from .extraction import EXTRACT_PROMPT, RERANK_PROMPT, Ollama, rerank_rank
 from .skill_index import SkillIndex, load_skills, load_split
 
-SG = "http://example.org/skillgraph#"
-SGR = "http://example.org/skillgraph/real/"
+SG = "https://rithika-sr.github.io/skillgraph/ontology#"
+SGR = "https://rithika-sr.github.io/skillgraph/id/"
 RDF_TYPE = NamedNode("http://www.w3.org/1999/02/22-rdf-syntax-ns#type")
 RDFS_LABEL = NamedNode("http://www.w3.org/2000/01/rdf-schema#label")
 PROV = "http://www.w3.org/ns/prov#"
@@ -92,7 +92,7 @@ def validate(quads: list[Quad]) -> tuple[bool, str]:
 
 
 DEMAND_SKILLS = """
-PREFIX sg: <http://example.org/skillgraph#>
+PREFIX sg: <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?skill (COUNT(DISTINCT ?sentence) AS ?sentences) WHERE {
   GRAPH ?g { ?m sg:mentionedSkill ?skill ; sg:inSentence ?sentence }
@@ -107,7 +107,7 @@ SELECT ?skill (COUNT(DISTINCT ?sentence) AS ?sentences) WHERE {
 # occupation that lists 35 languages one by one beats "software developer",
 # which just says "computer programming".
 DEMAND_OCCUPATIONS = """
-PREFIX sg: <http://example.org/skillgraph#>
+PREFIX sg: <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 SELECT ?label (COUNT(DISTINCT ?req) AS ?essential) (COUNT(DISTINCT ?hit) AS ?asked)
 WHERE {
@@ -168,7 +168,7 @@ def main() -> None:
             asked, essential = int(r["asked"].value), int(r["essential"].value)
             print(f"  {asked / essential:5.0%}  {asked:2}/{essential:<2}  {r['label'].value}")
         in_default = graph.query(
-            "ASK { ?m a <http://example.org/skillgraph#SkillMention> }",
+            "ASK { ?m a <https://rithika-sr.github.io/skillgraph/ontology#SkillMention> }",
             default_graph=DefaultGraph(),
         )
         print(f"\nAny extracted mention in the default (published) graph? {bool(in_default)}")

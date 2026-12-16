@@ -7,7 +7,7 @@
 #   (COUNT(...) AS ?numSkills) gives the computed column a name.
 #   Every selected variable must be grouped or aggregated.
 
-PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX sg:   <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?roleName (COUNT(?skill) AS ?numSkills)

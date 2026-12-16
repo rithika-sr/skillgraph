@@ -4,10 +4,10 @@
 # "what is missing for data scientist?". Skills are ESCO URIs; software
 # uses the identifiers skillgraph.to_rdf gives O*NET software examples.
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 
-<http://example.org/skillgraph/real/person/sample-analyst> a sg:Person ;
+<https://rithika-sr.github.io/skillgraph/id/person/sample-analyst> a sg:Person ;
     rdfs:label "Sample analyst (synthetic)" ;
     sg:hasSkill <http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c> ;   # apply statistical analysis techniques
     sg:hasSkill <http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c> ;   # business intelligence
@@ -23,8 +23,8 @@
     sg:hasSkill <http://data.europa.eu/esco/skill/348b74cd-49ce-4844-8bdf-ec188b497213> ;   # visual presentation techniques
     sg:hasSkill <http://data.europa.eu/esco/skill/5da8018b-ae85-4cde-ad93-0394369018f3> ;   # SPARQL
     sg:hasSkill <http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d> ;   # Python (computer programming)
-    sg:hasSkill <http://example.org/skillgraph/real/software/python> ;   # Python (software)
-    sg:hasSkill <http://example.org/skillgraph/real/software/microsoft-excel> ;   # Microsoft Excel (software)
-    sg:hasSkill <http://example.org/skillgraph/real/software/tableau> ;   # Tableau (software)
-    sg:hasSkill <http://example.org/skillgraph/real/software/structured-query-language-sql> ;   # Structured query language SQL (software)
-    sg:hasSkill <http://example.org/skillgraph/real/software/git> .   # Git (software)
+    sg:hasSkill <https://rithika-sr.github.io/skillgraph/id/software/python> ;   # Python (software)
+    sg:hasSkill <https://rithika-sr.github.io/skillgraph/id/software/microsoft-excel> ;   # Microsoft Excel (software)
+    sg:hasSkill <https://rithika-sr.github.io/skillgraph/id/software/tableau> ;   # Tableau (software)
+    sg:hasSkill <https://rithika-sr.github.io/skillgraph/id/software/structured-query-language-sql> ;   # Structured query language SQL (software)
+    sg:hasSkill <https://rithika-sr.github.io/skillgraph/id/software/git> .   # Git (software)

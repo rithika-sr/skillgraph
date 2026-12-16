@@ -9,7 +9,7 @@
 #   What's left is the gap. This is how SPARQL says "A but not B":
 #   graphs only store what is true, so we ask for a pattern that is absent.
 
-PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX sg:   <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?personName ?roleName ?missingSkillName

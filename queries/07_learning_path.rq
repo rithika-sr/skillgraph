@@ -11,7 +11,7 @@
 #      property sg:requires.
 #   3. FILTER NOT EXISTS again drops prerequisites the person already has.
 
-PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX sg:   <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?personName ?missingSkillName ?learnFirstName

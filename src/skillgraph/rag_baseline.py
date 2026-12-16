@@ -123,7 +123,7 @@ def build_documents(store) -> list[str]:
                 f"Used by {len(set(uses_by.get(iri, [])))} O*NET occupations: {_fmt(names(uses_by, iri))}."
             )
         elif cls & {"Knowledge", "Competence", "OnetSkill"} or (
-            "Skill" in cls and iri.startswith("http://example.org/skillgraph#")
+            "Skill" in cls and iri.startswith("https://rithika-sr.github.io/skillgraph/ontology#")
         ):
             narrower = [label.get(s, s) for s, bs in broader_skill.items() if iri in bs]
             docs.append(
