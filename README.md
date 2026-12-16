@@ -807,7 +807,8 @@ downloads and the LLM cache on the host, so a container rebuild doesn't start fr
 is about 450 MB. The LLM targets also embed text, and with PyTorch (CPU only) the image is about 2.1 GB. Making
 everyone pull the large one to run the tests would be the wrong default.
 
-**Claims you can check.** `pyproject.toml` said `requires-python >= 3.9` but nothing ran on 3.9; CI now does. It
+**Claims you can check.** `pyproject.toml` said `requires-python >= 3.9` but nothing ran on 3.9; CI now does,
+through uv, since GitHub's runners no longer offer 3.9. It
 also said the licence was MIT, which I had added myself and which nothing else in the repository says, so I
 removed it. The dependency list now lives in `pyproject.toml`, and CI installs from it, so the list is tested too.
 

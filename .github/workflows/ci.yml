@@ -15,13 +15,14 @@ jobs:
         python-version: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # uv, because GitHub's runners no longer offer Python 3.9 (end of life in October 2025).
+      - uses: astral-sh/setup-uv@v6
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
-          cache-dependency-path: pyproject.toml
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
       # The package's own dependency list, so pyproject.toml is what gets tested.
-      - run: pip install -e ".[dev]"
+      - run: uv pip install -e ".[dev]"
       - run: ruff check src/skillgraph tests
       - run: ruff format --check src/skillgraph tests
       # Offline: the tests use synthetic fixtures and the hand-written data, never the downloads.
