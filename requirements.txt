@@ -5,3 +5,4 @@ pyvis>=0.3.2
 jupyter
 pandas>=2.0
 owlrl>=7.0
+pyoxigraph>=0.4  # triple store for the real-data graph (src/skillgraph)

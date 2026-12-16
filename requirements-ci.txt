@@ -1,0 +1,7 @@
+# What the tests need: no Jupyter, Java or browsers.
+rdflib>=7.0
+owlrl>=7.0
+pyshacl>=0.26
+pyoxigraph>=0.4
+pytest>=8.0
+ruff>=0.6
