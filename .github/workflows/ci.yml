@@ -8,15 +8,28 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # The oldest Python pyproject.toml allows, and a current one.
+        python-version: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements-ci.txt
-      - run: pip install -r requirements-ci.txt
+          cache-dependency-path: pyproject.toml
+      # The package's own dependency list, so pyproject.toml is what gets tested.
+      - run: pip install -e ".[dev]"
       - run: ruff check src/skillgraph tests
       - run: ruff format --check src/skillgraph tests
       # Offline: the tests use synthetic fixtures and the hand-written data, never the downloads.
       - run: pytest -q
+
+  container:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t skillgraph .
+      - run: docker run --rm skillgraph make check

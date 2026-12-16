@@ -114,3 +114,13 @@ def test_mention_shapes_accept_writer_output_and_reject_missing_provenance():
     assert _shacl(quads)
     no_prov = [q for q in quads if not q.predicate.value.endswith("wasGeneratedBy")]
     assert not _shacl(no_prov)
+
+
+def test_ollama_url_accepts_the_forms_ollama_host_takes():
+    from skillgraph.extraction import ollama_url
+
+    assert ollama_url("") == "http://127.0.0.1:11434/api/chat"
+    assert ollama_url("0.0.0.0") == "http://127.0.0.1:11434/api/chat"
+    assert ollama_url("0.0.0.0:8080") == "http://127.0.0.1:8080/api/chat"
+    assert ollama_url("http://host.docker.internal:11434/") == "http://host.docker.internal:11434/api/chat"
+    assert ollama_url("https://llm.example.org") == "https://llm.example.org/api/chat"

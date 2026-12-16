@@ -108,6 +108,8 @@ def schema_summary(paths=(ONTOLOGY, REAL_ONTOLOGY)) -> str:
 
 @dataclass
 class Entity:
+    """A labelled graph entity that the question's mentions can be matched to."""
+
     iri: str
     label: str
     kind: str
@@ -156,6 +158,11 @@ class EntityIndex:
         )
 
     def lookup(self, mentions: list[str], per_mention: int = 4) -> list[Entity]:
+        """Candidate entities for the names a question mentions.
+
+        For each mention: entities whose label matches exactly (case-insensitive),
+        then up to per_mention more by embedding similarity. Duplicates are dropped.
+        """
         out: list[Entity] = []
         if not mentions:
             return out
@@ -287,6 +294,11 @@ class SafeExecutor:
             raise RuntimeError("query worker failed to start")
 
     def run(self, query: str) -> dict:
+        """Run a query in the worker and return its result as a dict.
+
+        status is "ok" (with columns, rows capped at 2000, and labels for IRIs in the
+        rows), "error" or "timeout"; on timeout the worker is killed and restarted.
+        """
         self.parent.send(query)
         if not self.parent.poll(self.timeout):
             self.proc.kill()
@@ -299,6 +311,7 @@ class SafeExecutor:
         return {"status": "ok", "columns": a, "rows": b, "labels": c}
 
     def close(self) -> None:
+        """Tell the worker to stop, and kill it if it has not exited after 5 seconds."""
         try:
             self.parent.send(None)
             self.proc.join(timeout=5)
@@ -319,6 +332,8 @@ def with_prefixes(query: str) -> str:
 
 @dataclass
 class Answer:
+    """A question with its generated query, its result, the entities shown and whether it was repaired."""
+
     question: str
     query: str = ""
     result: dict = field(default_factory=dict)
@@ -327,10 +342,18 @@ class Answer:
 
 
 class NL2SPARQL:
+    """The question-answering pipeline: entity lookup, query generation, execution and one repair."""
+
     def __init__(self, llm: Ollama, executor: SafeExecutor, entities: EntityIndex | None, schema: str):
         self.llm, self.executor, self.index, self.schema = llm, executor, entities, schema
 
     def ask(self, question: str, use_entities: bool = True, repair: bool = True) -> Answer:
+        """Answer a question by generating and running SPARQL.
+
+        use_entities adds an LLM mention step and entity lookup to the prompt; repair
+        sends a failed or empty result back to the LLM once and runs the corrected
+        query if it differs. Makes up to three LLM calls.
+        """
         ans = Answer(question)
         if use_entities and self.index is not None:
             mentions = self.llm.json(MENTION_PROMPT.format(question=question)).get("mentions", [])
@@ -361,6 +384,7 @@ class NL2SPARQL:
 
 
 def main() -> None:
+    """Answer the question given on the command line (or a default one) and print the query and rows."""
     from .pipeline import open_store
 
     question = (
@@ -373,6 +397,8 @@ def main() -> None:
     res = ans.result
     if res["status"] != "ok":
         print(res["status"], res.get("error"))
+    elif not res["rows"]:
+        print("   (no rows: the query ran but matched nothing)")
     else:
         for row in res["rows"][:20]:
             print("  ", [res["labels"].get(v, v) if isinstance(v, str) else v for v in row])

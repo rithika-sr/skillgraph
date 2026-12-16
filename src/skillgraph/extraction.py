@@ -16,13 +16,34 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import urllib.request
 from pathlib import Path
 
 from .config import BUILD
 from .skill_index import SkillIndex
 
-OLLAMA = "http://127.0.0.1:11434/api/chat"
+
+def ollama_url(host: str | None = None) -> str:
+    """The chat endpoint for an Ollama server.
+
+    Reads OLLAMA_HOST, Ollama's own variable, which may be a bare host
+    ("0.0.0.0"), host and port, or a full URL. In Docker, set it to
+    http://host.docker.internal:11434 to reach Ollama on the host.
+    """
+    if host is None:
+        host = os.environ.get("OLLAMA_HOST", "")
+    host = host.strip().rstrip("/") or "127.0.0.1"
+    if "://" in host:  # a full URL is used as given
+        return host + "/api/chat"
+    if host.startswith("0.0.0.0"):  # a bind address: connect locally
+        host = "127.0.0.1" + host[len("0.0.0.0") :]
+    if ":" not in host:
+        host += ":11434"
+    return f"http://{host}/api/chat"
+
+
+OLLAMA = ollama_url()
 LLM_CACHE = BUILD / "llm_cache"
 
 EXTRACT_PROMPT = """You read sentences from job ads and list the skills, knowledge and competences a candidate needs.
@@ -52,6 +73,8 @@ Answer in JSON with the candidate numbers: {{"selected": [3, 1]}}"""
 
 
 class Ollama:
+    """Local Ollama chat model returning JSON answers, cached on disk by model and prompt."""
+
     def __init__(self, model: str = "qwen2.5:7b", cache_dir: Path = LLM_CACHE):
         self.model = model
         self.cache_dir = cache_dir
@@ -59,6 +82,12 @@ class Ollama:
         self.calls = 0
 
     def json(self, prompt: str) -> dict:
+        """Send prompt to the model and return its answer parsed as JSON.
+
+        Returns the cached answer if there is one; otherwise calls the Ollama chat
+        API (temperature 0, fixed seed), counts the call in self.calls and caches the
+        result. A reply that is not valid JSON is stored and returned as {}.
+        """
         key = hashlib.sha1(f"{self.model}\n{prompt}".encode()).hexdigest()
         cached = self.cache_dir / f"{key}.json"
         if cached.exists():
@@ -80,16 +109,22 @@ class Ollama:
             data = json.loads(content)
         except json.JSONDecodeError:
             data = {}  # a malformed answer counts as "found nothing"
+        if not isinstance(data, dict):  # valid JSON but not an object: the same
+            data = {}
         cached.write_text(json.dumps(data))
         return data
 
 
 def embed_rank(index: SkillIndex, sentences: list[str], k: int = 100) -> list[list[int]]:
+    """For each sentence, the indices of its k nearest ESCO skills by embedding, best first."""
     return [[i for i, _ in hits] for hits in index.search(sentences, k)]
 
 
 def extract_phrases(llm: Ollama, sentence: str) -> list[str]:
+    """Skill phrases the LLM finds in sentence (at most 10, blanks dropped)."""
     skills = llm.json(EXTRACT_PROMPT.format(sentence=sentence)).get("skills", [])
+    if not isinstance(skills, list):
+        return []
     return [s.strip() for s in skills if isinstance(s, str) and s.strip()][:10]
 
 
@@ -113,6 +148,7 @@ def candidates(
 
 
 def extract_rank(index: SkillIndex, llm: Ollama, sentence: str) -> list[int]:
+    """Full ESCO ranking for a sentence from the LLM's extracted phrases plus the sentence itself."""
     return [i for i, _ in candidates(index, sentence, extract_phrases(llm, sentence))]
 
 
