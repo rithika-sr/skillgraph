@@ -1,0 +1,42 @@
+# SYNTHETIC fixture for tests: a tiny graph in the shape the real loaders
+# write. Not ESCO or O*NET data.
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix ex:   <http://example.org/test/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+ex:group a sg:IscoGroup ; rdfs:label "Test group" ; sg:code "9999" .
+
+ex:analyst a sg:EscoOccupation ; rdfs:label "test analyst" ; sg:code "9999.1" ; sg:iscoGroup ex:group ;
+    sg:requiresSkill ex:statistics , ex:queryLanguages , ex:reporting ;
+    sg:optionalSkill ex:dashboards ;
+    skos:exactMatch ex:onetAnalyst ; skos:closeMatch ex:onetOther .
+
+ex:engineer a sg:EscoOccupation ; rdfs:label "test engineer" ; sg:code "9999.2" ; sg:iscoGroup ex:group ;
+    sg:requiresSkill ex:programming , ex:queryLanguages .
+
+# A three-level chain: sparqlDialect -> sparql -> queryLanguages
+ex:queryLanguages a sg:Knowledge ; rdfs:label "query languages" ; sg:reuseLevel "cross-sector" .
+ex:sparql a sg:Knowledge ; rdfs:label "SPARQL" ; sg:broaderSkill ex:queryLanguages .
+ex:sparqlDialect a sg:Knowledge ; rdfs:label "a SPARQL dialect" ; sg:broaderSkill ex:sparql .
+ex:statistics a sg:Knowledge ; rdfs:label "statistics" .
+ex:reporting a sg:Competence ; rdfs:label "report results" .
+ex:dashboards a sg:Competence ; rdfs:label "build dashboards" .
+ex:programming a sg:Knowledge ; rdfs:label "computer programming" .
+
+ex:onetAnalyst a sg:OnetOccupation ; rdfs:label "Test Analysts" ; sg:code "15-9999.00" ;
+    sg:inDemandSoftware ex:toolA ; sg:usesSoftware ex:toolB .
+ex:onetOther a sg:OnetOccupation ; rdfs:label "Other Analysts" ; sg:code "15-9998.00" .
+
+ex:math a sg:OnetSkill ; rdfs:label "Mathematics" .
+ex:rating1 a sg:SkillRating ; sg:ratedFor ex:onetAnalyst ; sg:ratedSkill ex:math ;
+    sg:importance "4.5"^^xsd:decimal ; sg:level "5.0"^^xsd:decimal .
+
+ex:toolGroup a sg:SkillGroup ; rdfs:label "Test software" .
+ex:toolA a sg:Software ; rdfs:label "Tool A" ; sg:hotTechnology true ; sg:inGroup ex:toolGroup .
+ex:toolB a sg:Software ; rdfs:label "Tool B" ; sg:hotTechnology false ; sg:inGroup ex:toolGroup .
+
+ex:pat a sg:Person ; rdfs:label "Pat (synthetic)" ;
+    sg:hasSkill ex:statistics , ex:sparqlDialect , ex:toolA .
