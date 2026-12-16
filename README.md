@@ -71,6 +71,45 @@ Closest ESCO occupations: data analyst 54%, data scientist 48%, data quality spe
 "Via narrower" is the reasoner at work: the profile lists SPARQL, ESCO says SPARQL's broader skill is *query languages*,
 and `sg:broaderSkill` is transitive, so a chain of any length counts.
 
+## Skills from job ads: LLM extraction, measured
+
+Can a small local LLM read a job-ad sentence and say which ESCO skills it asks for? Scored on
+**TECH** ([Decorte et al., 2022](https://ceur-ws.org/Vol-3218/RecSysHR2022-paper_4.pdf), CC BY 4.0): tech job-ad
+sentences where annotators linked each skill mention to one of ESCO's 13,891 skills. The linking target is all of
+ESCO v1.1.0, fetched from the ESCO API.
+
+| Method (TECH test, 338 sentences, 583 gold skills) | RP@1 | RP@5 | RP@10 | MRR |
+|---|---|---|---|---|
+| Embedding retrieval: sentence vs ESCO labels ([bge-base-en-v1.5](https://huggingface.co/BAAI/bge-base-en-v1.5)) | 0.355 | 0.464 | 0.531 | 0.463 |
+| LLM extracts skill phrases, each phrase retrieved | 0.414 | 0.507 | 0.601 | 0.523 |
+| **+ LLM picks the matching ESCO skills from the top 20** | **0.450** | **0.591** | **0.643** | **0.574** |
+
+The LLM is **Qwen2.5-7B running locally through [Ollama](https://ollama.com/)**: no API key, no cost, about
+7 seconds a sentence on a laptop. Every choice (embedding model, label vs label + description, how to order the
+LLM's picks) was made on the 75-sentence validation split; the test split was run once at the end
+([`evaluate_extraction.py`](src/skillgraph/evaluate_extraction.py)). RP@K is R-precision at K: correct skills in
+the top K divided by min(K, number of gold skills).
+
+**Where the misses come from** ([`error_analysis.py`](src/skillgraph/error_analysis.py)): of 341 gold skills the
+reranker didn't choose, 179 never reached its 20 candidates (a retrieval miss) and 162 were candidates it passed over.
+Many "wrong" picks are near-synonyms the exact-label scoring counts as errors: *collaborate with engineers* for
+*liaise with engineers*, *SQL* for *PostgreSQL*.
+
+**Extracted facts go into the graph, labelled as extracted.** Each chosen skill becomes a `sg:SkillMention` that
+names its sentence, its rank and the run that produced it (PROV-O), in a named graph of its own
+([`mentions.py`](src/skillgraph/mentions.py)). A SHACL shape refuses any mention without provenance, and queries
+over ESCO and O\*NET never see extracted facts unless they ask for that graph. Joining the two:
+
+```
+$ make mentions
+338 sentences, 695 skill mentions, 4,154 quads
+Skills these ads ask for most: Agile development 15, Java 14, work in teams 12, develop automated software tests 10 ...
+ESCO occupations with the largest share of essential skills asked for in the ads:
+   67%   6/9   ICT test analyst
+   62%  10/16  user interface developer
+   60%  12/20  web developer ...
+```
+
 ## What this project shows
 
 | Topic | Where | In one line |
@@ -84,6 +123,8 @@ and `sg:broaderSkill` is transitive, so a chain of any length counts.
 | **Open vs closed world** | notebooks 03–05, the Explorer's About tab | OWL infers from what's stated; SHACL and the gap analysis treat what's missing as missing |
 | **A checked data pipeline** | [`src/export.py`](src/export.py) | Reason, then refuse to publish if the data is inconsistent, fails SHACL or has a prerequisite cycle |
 | **Real data at scale** | [`src/skillgraph/`](src/skillgraph/) | ESCO + O\*NET + crosswalk, 244K triples; SPARQL-rule reasoning checked fact-for-fact against owlrl, 130× faster |
+| **LLM extraction + evaluation** | [`src/skillgraph/extraction.py`](src/skillgraph/extraction.py) | Local Qwen2.5-7B extracts and links skills to all 13,891 ESCO skills: RP@5 0.591 vs 0.464 for embeddings alone, on a held-out benchmark |
+| **Provenance** | [`src/skillgraph/mentions.py`](src/skillgraph/mentions.py) | Extracted facts in their own named graph with PROV-O, checked by SHACL |
 | **Web app** | [`docs/index.html`](docs/index.html) | Vanilla JS, Cytoscape.js + fcose, Oxigraph (WebAssembly), light/dark, responsive; no build step, no server |
 
 **Stack:** Python · [rdflib](https://rdflib.readthedocs.io/) · [owlrl](https://owl-rl.readthedocs.io/) ·
@@ -129,6 +170,18 @@ make benchmark   # SPARQL rules vs owlrl (owlrl takes about 1.5 minutes)
 make test        # offline tests on synthetic fixtures; CI runs these
 ```
 
+**Skill extraction** needs Ollama and the model (about 4.7 GB), once:
+
+```bash
+brew install ollama && ollama serve &     # or the installer from ollama.com
+ollama pull qwen2.5:7b
+make extract-eval   # validation split: all embedding variants, extract, rerank (about 8 minutes)
+make extract-test   # the chosen setup on the test split (about 40 minutes)
+make mentions       # write the extracted skills into a named graph and join them with ESCO
+```
+
+LLM answers are cached in `data/build/llm_cache/`, so reruns are instant and give the same numbers.
+
 To try the Explorer locally, serve the folder (it loads its data with `fetch`, which browsers block for `file://` pages):
 
 ```bash
@@ -160,7 +213,8 @@ docs/        GitHub Pages: the Explorer (index.html), its data (data/), the clas
 - [x] **Phase 6** — Interactive visualization with pyvis, and a recruiter-friendly README
 - [x] **Phase 7** — The SkillGraph Explorer: a richer dataset with ESCO links, a checked export step, and a single-page app with gap analysis and in-browser SPARQL
 - [x] **Phase 8** — Real data: ESCO + O\*NET + their crosswalk in Oxigraph, SPARQL-rule reasoning verified against owlrl, SHACL gates, tests and CI
-- [ ] **Next** — skills extracted from job postings with an LLM, linked to ESCO and scored against a labelled benchmark
+- [x] **Phase 9** — LLM skill extraction linked to ESCO, scored on the TECH benchmark, written back with provenance
+- [ ] **Next** — questions in plain English, answered by generating SPARQL, with execution accuracy measured
 
 ## What I learned
 
@@ -514,3 +568,45 @@ ESCO's hierarchy and a transitive `broaderSkill`, SPARQL covers it. The report s
 **What real data doesn't have.** ESCO and O\*NET have no prerequisite links, so the topologically sorted learning path
 from Phase 7 still runs only on the hand-written graph. On real data, missing skills are ranked by essential vs optional,
 by how many occupations need them, and by O\*NET importance.
+
+### Phase 9 — Extracting skills with an LLM, and measuring it
+
+[`extraction.py`](src/skillgraph/extraction.py) finds the ESCO skills in a job-ad sentence three ways, and
+[`evaluate_extraction.py`](src/skillgraph/evaluate_extraction.py) scores them on TECH.
+
+**Decide on validation, report on test.** The validation split has 75 labelled sentences, test has 338. Every choice
+below was made on validation, and the test split was run once. Test scores came out lower for every method
+(embeddings: RP@5 0.635 on validation, 0.464 on test), which is why the README only quotes test numbers.
+
+**Linking is retrieval.** "Link to ESCO" means ranking 13,891 skills. Embedding the sentence and comparing it to
+ESCO labels is the baseline. Two findings from validation:
+- bge-base beat MiniLM (RP@5 0.635 vs 0.530).
+- Adding ESCO's descriptions to the labels made both worse (0.503 for bge). Descriptions are long and generic
+  ("the ability to…"), so they pull every skill towards the same region of the embedding space.
+
+**The LLM does two jobs.** First it lists the skill phrases in a sentence ("PostgreSQL", "work in a team"). Each
+phrase is retrieved separately, which helps sentences that ask for several things. Then it sees the top 20 ESCO
+candidates with a one-line description and picks the ones the sentence really asks for.
+
+**Let each part do what it's good at.** With the LLM's own ordering, the reranker improved RP@5 but lowered RP@1
+(0.467 vs 0.587 for extraction alone, on validation). It picked the right set, but put a weaker match first. Keeping
+its choices in retrieval order gave the best of both (RP@1 0.587, RP@5 0.692 on validation): the LLM decides
+*which*, similarity decides *order*.
+
+**Know where the errors are.** On test, the misses split almost evenly: 179 were never retrieved and 162 were
+retrieved but not chosen. So a better retriever (or more candidates) and a better chooser would each help. The
+exact-label metric is strict: ESCO has many near-duplicates (*collaborate with engineers*, *liaise with engineers*),
+and a defensible neighbour scores zero.
+
+**Reproducible LLM runs.** Temperature 0, a fixed seed, and a disk cache keyed by model and prompt. Rerunning the
+evaluation makes no LLM calls and gives identical numbers. Changing a prompt changes the key, so old answers can't
+leak into a new experiment.
+
+**Extracted is not the same as published.** An LLM's output is a claim, not a fact. Mentions live in a named graph
+per run, each one says which run made it (PROV-O `wasGeneratedBy`), and SHACL rejects any mention without that link.
+ESCO and O\*NET stay in the default graph, so every query chooses whether to see extracted facts.
+
+**The hierarchy matters again.** Ranking occupations by "essential skills the ads ask for" first put *numerical tool
+and process control programmer* on top, because ESCO lists 35 programming languages as its essential skills one by
+one, while *software developer* just says "computer programming". Counting a mention through `broaderSkill` (Java
+→ computer programming) and ranking by share fixed it: test analysts, UI and web developers, database designers.

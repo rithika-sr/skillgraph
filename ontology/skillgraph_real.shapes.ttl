@@ -9,6 +9,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 
 sg:EscoOccupationShape a sh:NodeShape ;
     sh:targetClass sg:EscoOccupation ;
@@ -65,3 +66,19 @@ sg:BroaderSkillShape a sh:NodeShape ;
             SELECT $this WHERE { $this sg:broaderSkill+ $this . }
         """
     ] .
+
+# ---- Extracted facts (Phase 9) ----
+# The extractor writes these; check that every mention says where it came from.
+
+
+sg:SkillMentionShape a sh:NodeShape ;
+    sh:targetClass sg:SkillMention ;
+    sh:property [ sh:path sg:inSentence ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sg:JobAdSentence ] ;
+    sh:property [ sh:path sg:mentionedSkill ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path sg:rank ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ; sh:minInclusive 1 ] ;
+    sh:property [ sh:path prov:wasGeneratedBy ; sh:minCount 1 ; sh:maxCount 1 ; sh:class sg:ExtractionRun ;
+                  sh:message "Every extracted fact must name the run that produced it." ] .
+
+sg:JobAdSentenceShape a sh:NodeShape ;
+    sh:targetClass sg:JobAdSentence ;
+    sh:property [ sh:path sg:text ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .

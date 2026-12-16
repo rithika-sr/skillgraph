@@ -1,4 +1,5 @@
-"""Download the raw data: the ESCO slice, the O*NET database and the ESCO-O*NET crosswalk.
+"""Download the raw data: the ESCO slice, the O*NET database, the ESCO-O*NET crosswalk,
+every ESCO v1.1.0 skill (the linking target) and the TECH skill-extraction benchmark.
 
     python -m skillgraph.download
 
@@ -8,6 +9,7 @@ not downloaded again.
 
 from __future__ import annotations
 
+import json
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -46,6 +48,26 @@ def crosswalk() -> Path:
     return dest
 
 
+BENCHMARK = "https://raw.githubusercontent.com/jensjorisdecorte/Skill-Extraction-benchmark/main/data/"
+BENCHMARK_FILES = ("tech_validation_annotations.csv", "tech_test_annotations.csv", "skills_en_label.txt")
+
+
+def benchmark() -> None:
+    """TECH (Decorte et al., 2022; CC BY 4.0): job-ad sentences labelled with ESCO skills."""
+    for name in BENCHMARK_FILES:
+        _get(BENCHMARK + name, RAW / "benchmark" / name)
+
+
+def esco_all_skills() -> None:
+    dest = RAW / "esco" / "esco_skills_v1.1.0.json"
+    if dest.exists():
+        print(f"  have {dest.name}")
+        return
+    skills = esco.fetch_all_skills(esco.HttpFetcher(RAW / "esco" / "cache"))
+    dest.write_text(json.dumps(skills, indent=0))
+    print(f"  got  {dest.name} ({len(skills):,} skills)")
+
+
 def main() -> None:
     print("O*NET:")
     onet()
@@ -53,6 +75,10 @@ def main() -> None:
     crosswalk()
     print("ESCO (API, cached):")
     esco.main()
+    print("ESCO v1.1.0, every skill (API, cached; about 600 requests the first time):")
+    esco_all_skills()
+    print("TECH skill-extraction benchmark:")
+    benchmark()
 
 
 if __name__ == "__main__":

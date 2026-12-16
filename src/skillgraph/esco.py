@@ -71,12 +71,13 @@ def _links(resource: dict, key: str) -> list[dict]:
     return resource.get("_links", {}).get(key, []) or []
 
 
-def _batched(fetch: Fetch, kind: str, uris: list[str]) -> dict[str, dict]:
+def _batched(fetch: Fetch, kind: str, uris: list[str], **extra) -> dict[str, dict]:
     """Fetch many resources of one kind, BATCH at a time."""
     chunks = [uris[i : i + BATCH] for i in range(0, len(uris), BATCH)]
 
     def one(chunk: list[str]) -> dict:
-        return fetch(f"resource/{kind}", {"uris": chunk, "language": "en"}).get("_embedded", {})
+        params = {"uris": chunk, "language": "en", **extra}
+        return fetch(f"resource/{kind}", params).get("_embedded", {})
 
     out: dict[str, dict] = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
@@ -170,6 +171,46 @@ def build_slice(fetch: Fetch, roots=ISCO_ROOTS) -> dict:
         "skills": skills,
         "missing_skills": missing,
     }
+
+
+def fetch_all_skills(fetch: Fetch, version: str = "v1.1.0") -> list[dict]:
+    """Every ESCO skill in one version, with English labels, alternative labels and description.
+
+    Used as the linking target for skill extraction; the TECH benchmark is
+    labelled with ESCO v1.1.0 preferred labels, so that version is the default.
+    The search API stops after 200 results, so this walks the skills
+    hierarchy instead: from the four top concepts (skills, knowledge,
+    transversal, language) down through every group to every skill, and from
+    each skill to its narrower skills.
+    """
+    top = [f"http://data.europa.eu/esco/skill/{c}" for c in "SKTL"]
+    seen_concepts: set[str] = set()
+    skill_uris: set[str] = set()
+    todo = set(top)
+    while todo:
+        seen_concepts |= todo
+        found = _batched(fetch, "concept", sorted(todo), selectedVersion=version)
+        nxt: set[str] = set()
+        for c in found.values():
+            nxt |= {link["uri"] for link in _links(c, "narrowerConcept")}
+            skill_uris |= {link["uri"] for link in _links(c, "narrowerSkill")}
+        todo = nxt - seen_concepts
+
+    skills: dict[str, dict] = {}
+    requested: set[str] = set()
+    todo = skill_uris
+    while todo:
+        requested |= todo
+        for uri, r in _batched(fetch, "skill", sorted(todo), selectedVersion=version).items():
+            skills[uri] = {
+                "uri": uri,
+                "label": r.get("title", ""),
+                "alt_labels": sorted((r.get("alternativeLabel") or {}).get("en", [])),
+                "description": _text(r.get("description")),
+            }
+            skill_uris |= {link["uri"] for link in _links(r, "narrowerSkill")}
+        todo = skill_uris - requested
+    return sorted(skills.values(), key=lambda s: s["uri"])
 
 
 def main() -> None:
