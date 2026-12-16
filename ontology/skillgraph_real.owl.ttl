@@ -14,6 +14,7 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
 
 <http://example.org/skillgraph/real> a owl:Ontology ;
     owl:imports <http://example.org/skillgraph> ;
@@ -187,3 +188,48 @@ skos:narrowMatch a owl:AnnotationProperty ;
     rdfs:comment "The object is a narrower concept in another classification (used for the ESCO-O*NET crosswalk)." .
 skos:altLabel a owl:AnnotationProperty .
 skos:definition a owl:AnnotationProperty .
+
+# =====================================================================
+# Extracted facts (Phase 9): skills an LLM found in job-ad sentences
+# =====================================================================
+# Kept apart from what ESCO and O*NET state: each mention is its own node,
+# records which run produced it (PROV-O), and lives in a named graph, so a
+# query can always tell an extracted fact from a published one.
+
+
+sg:JobAdSentence a owl:Class ;
+    rdfs:label "Job-ad sentence" ;
+    rdfs:comment "A sentence from a job advertisement." .
+
+sg:SkillMention a owl:Class ;
+    rdfs:label "Skill mention" ;
+    rdfs:comment "An ESCO skill that a sentence asks for, as found by an extraction run. One node per sentence and skill." .
+
+sg:ExtractionRun a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Extraction run" ;
+    rdfs:comment "One run of the skill extractor: which models, which prompts, when." .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( sg:Person sg:Role sg:Skill sg:Course sg:JobAdSentence sg:SkillMention sg:ExtractionRun ) .
+
+sg:inSentence a owl:ObjectProperty ;
+    rdfs:domain sg:SkillMention ; rdfs:range sg:JobAdSentence ;
+    rdfs:label "in sentence" .
+
+sg:mentionedSkill a owl:ObjectProperty ;
+    rdfs:domain sg:SkillMention ; rdfs:range sg:Skill ;
+    rdfs:label "mentioned skill" .
+
+sg:rank a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillMention ; rdfs:range xsd:integer ;
+    rdfs:label "rank" ;
+    rdfs:comment "Position in the reranker's choice for the sentence: 1 is its best match." .
+
+sg:text a owl:DatatypeProperty ;
+    rdfs:domain sg:JobAdSentence ; rdfs:range xsd:string ;
+    rdfs:label "text" .
+
+prov:wasGeneratedBy a owl:ObjectProperty .
+prov:startedAtTime a owl:DatatypeProperty .
+prov:Activity a owl:Class .
