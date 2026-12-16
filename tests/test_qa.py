@@ -84,7 +84,7 @@ class FakeExecutor:
 
 class FakeIndex:
     def lookup(self, mentions, per_mention=4):
-        return [Entity("http://example.org/skillgraph#Ben", "Ben", "person")]
+        return [Entity("https://rithika-sr.github.io/skillgraph/ontology#Ben", "Ben", "person")]
 
 
 OK = {"status": "ok", "columns": ["answer"], "rows": [["x"]], "labels": {}}
@@ -93,7 +93,7 @@ OK = {"status": "ok", "columns": ["answer"], "rows": [["x"]], "labels": {}}
 def test_entities_reach_the_prompt_and_no_repair_when_it_works():
     llm, ex = FakeLLM(["SELECT ?answer WHERE {}"]), FakeExecutor([OK])
     ans = NL2SPARQL(llm, ex, FakeIndex(), "SCHEMA").ask("Which skills does Ben have?")
-    assert "'Ben' | person | <http://example.org/skillgraph#Ben>" in llm.prompts[1]
+    assert "'Ben' | person | <https://rithika-sr.github.io/skillgraph/ontology#Ben>" in llm.prompts[1]
     assert not ans.repaired and len(ex.ran) == 1
 
 

@@ -4,12 +4,15 @@
 # Run on the data as loaded, before reasoning (see Phase 4: type checks like
 # sh:class must see written types, not inferred ones).
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix sh:   <http://www.w3.org/ns/shacl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix void: <http://rdfs.org/ns/void#> .
 
 sg:EscoOccupationShape a sh:NodeShape ;
     sh:targetClass sg:EscoOccupation ;
@@ -61,7 +64,7 @@ sg:BroaderSkillShape a sh:NodeShape ;
     sh:targetSubjectsOf sg:broaderSkill ;
     sh:sparql [
         sh:message "A skill can't be its own broader skill (directly or through a chain)." ;
-        sh:prefixes [ sh:declare [ sh:prefix "sg" ; sh:namespace "http://example.org/skillgraph#"^^xsd:anyURI ] ] ;
+        sh:prefixes [ sh:declare [ sh:prefix "sg" ; sh:namespace "https://rithika-sr.github.io/skillgraph/ontology#"^^xsd:anyURI ] ] ;
         sh:select """
             SELECT $this WHERE { $this sg:broaderSkill+ $this . }
         """
@@ -82,3 +85,49 @@ sg:SkillMentionShape a sh:NodeShape ;
 sg:JobAdSentenceShape a sh:NodeShape ;
     sh:targetClass sg:JobAdSentence ;
     sh:property [ sh:path sg:text ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ] .
+
+# ---- Provenance (Phase 11) ----
+# Every resource a loader writes must say which dataset it came from, and every
+# dataset must say what it is, who publishes it and which version it is.
+
+sg:SourcedShape a sh:NodeShape ;
+    sh:targetClass sg:EscoOccupation , sg:OnetOccupation , sg:Knowledge , sg:Competence , sg:OnetSkill ,
+                   sg:Software , sg:SkillRating , sg:IscoGroup , sg:SkillGroup ;
+    sh:property [ sh:path dcterms:source ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dcat:Dataset ;
+                  sh:message "Every resource from a source must name exactly one dataset it came from." ] .
+
+sg:DatasetShape a sh:NodeShape ;
+    sh:targetClass dcat:Dataset ;
+    sh:property [ sh:path dcterms:title ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dcterms:publisher ; sh:minCount 1 ] ;
+    sh:property [ sh:path dcat:version ; sh:minCount 1 ; sh:maxCount 1 ] ;
+    sh:property [ sh:path dcat:landingPage ; sh:minCount 1 ; sh:nodeKind sh:IRI ] .
+
+sg:LinksetShape a sh:NodeShape ;
+    sh:targetClass void:Linkset ;
+    sh:property [ sh:path void:subjectsTarget ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dcat:Dataset ] ;
+    sh:property [ sh:path void:objectsTarget ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dcat:Dataset ] ;
+    sh:property [ sh:path void:linkPredicate ; sh:minCount 1 ] .
+
+# ---- Proficiency (Phase 11) ----
+
+sg:SkillAssertionShape a sh:NodeShape ;
+    sh:targetClass sg:SkillAssertion ;
+    sh:property [ sh:path sg:assertedSkill ; sh:minCount 1 ; sh:maxCount 1 ; sh:nodeKind sh:IRI ] ;
+    sh:property [ sh:path sg:proficiency ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( sg:Novice sg:Intermediate sg:Advanced sg:Expert ) ;
+                  sh:message "A skill assertion needs exactly one of the four proficiency levels." ] ;
+    sh:property [ sh:path sg:evidence ; sh:maxCount 1 ; sh:datatype xsd:string ] ;
+    sh:property [ sh:path dcterms:source ; sh:minCount 1 ; sh:maxCount 1 ; sh:class dcat:Dataset ] .
+
+sg:OneAssertionPerSkillShape a sh:NodeShape ;
+    sh:targetSubjectsOf sg:hasSkillAssertion ;
+    sh:sparql [
+        sh:message "A person has two assertions about the same skill: keep one, at one level." ;
+        sh:prefixes [ sh:declare [ sh:prefix "sg" ; sh:namespace "https://rithika-sr.github.io/skillgraph/ontology#"^^xsd:anyURI ] ] ;
+        sh:select """
+            SELECT $this ?value WHERE {
+              $this sg:hasSkillAssertion ?a1 , ?a2 . FILTER(STR(?a1) < STR(?a2))
+              ?a1 sg:assertedSkill ?value . ?a2 sg:assertedSkill ?value . }
+        """
+    ] .

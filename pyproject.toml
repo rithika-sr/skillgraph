@@ -30,3 +30,4 @@ ignore = ["UP006", "UP035"]
 "src/skillgraph/extraction.py" = ["E501"]  # prompts: rewrapping them would change the cached LLM answers
 "src/skillgraph/nl2sparql.py" = ["E501"]  # prompts and example queries
 "src/skillgraph/rag_baseline.py" = ["E501"]  # document templates and the prompt
+"src/skillgraph/ontodoc.py" = ["E501"]  # CSS and HTML text

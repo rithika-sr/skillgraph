@@ -1,0 +1,369 @@
+# SkillGraph ontology, real-data extension
+#
+# Load together with skillgraph.owl.ttl. It adds what ESCO and O*NET need and
+# the hand-written dataset doesn't: occupations from two classifications, the
+# ESCO skill hierarchy, O*NET's importance and level ratings, and software.
+#
+# Real resources keep their own identifiers: ESCO URIs as published by the
+# European Commission, and O*NET OnLine pages for O*NET occupations and skills.
+# Only things with no official identifier (software examples, ratings) get one
+# from this project.
+
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix void: <http://rdfs.org/ns/void#> .
+
+<https://rithika-sr.github.io/skillgraph/ontology/real> a owl:Ontology ;
+    owl:imports <https://rithika-sr.github.io/skillgraph/ontology> ;
+    owl:versionIRI <https://rithika-sr.github.io/skillgraph/ontology/1.1.0/real> ;
+    owl:versionInfo "1.1.0" ;
+    rdfs:label "SkillGraph ontology: real-data extension" ;
+    rdfs:comment "Classes and properties for ESCO occupations and skills, O*NET occupations, skill ratings and software, people's skills with proficiency levels, and where each fact comes from." ;
+    dcterms:creator "Rithika Sankar Rajeswari" .
+
+# =====================================================================
+# Occupations: roles from a published classification
+# =====================================================================
+
+sg:Occupation a owl:Class ;
+    rdfs:subClassOf sg:Role ;
+    rdfs:label "Occupation" ;
+    rdfs:comment "A role defined by a published occupational classification." .
+
+sg:EscoOccupation a owl:Class ;
+    rdfs:subClassOf sg:Occupation ;
+    rdfs:label "ESCO occupation" ;
+    rdfs:comment "An occupation in ESCO, the European Commission's classification of skills, competences and occupations." .
+
+sg:OnetOccupation a owl:Class ;
+    rdfs:subClassOf sg:Occupation ;
+    rdfs:label "O*NET occupation" ;
+    rdfs:comment "An occupation in O*NET-SOC, the US Department of Labor's occupational taxonomy." .
+
+sg:IscoGroup a owl:Class ;
+    rdfs:label "ISCO group" ;
+    rdfs:comment "A group in ISCO-08, the international standard classification of occupations that ESCO builds on." .
+
+# =====================================================================
+# Skills
+# =====================================================================
+
+sg:Knowledge a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Knowledge" ;
+    rdfs:comment "ESCO knowledge: a body of facts and theory, such as 'statistics'." .
+
+sg:Competence a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Skill or competence" ;
+    rdfs:comment "ESCO skill/competence: the ability to apply knowledge, such as 'perform data analysis'." .
+
+sg:OnetSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "O*NET skill" ;
+    rdfs:comment "A skill descriptor from O*NET's content model, such as Programming or Critical Thinking." .
+
+sg:Software a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Software" ;
+    rdfs:comment "A named software product an occupation uses, from O*NET's Software Skills (e.g. Apache Kafka)." .
+
+sg:SkillGroup a owl:Class ;
+    rdfs:label "Skill group" ;
+    rdfs:comment "A grouping of skills: an ESCO skill group or education field, an O*NET skill category, or an O*NET software category." .
+
+sg:SkillRating a owl:Class ;
+    rdfs:label "Skill rating" ;
+    rdfs:comment "How important a skill is for an occupation, and at what level, as rated by O*NET. One node per occupation and skill (an n-ary relation)." .
+
+# The new classes can't overlap the original four, or each other.
+[] a owl:AllDisjointClasses ;
+    owl:members ( sg:Person sg:Role sg:Skill sg:Course sg:IscoGroup sg:SkillGroup sg:SkillRating ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( sg:Knowledge sg:Competence sg:OnetSkill sg:Software ) .
+
+# =====================================================================
+# Object properties
+# =====================================================================
+
+sg:optionalSkill a owl:ObjectProperty ;
+    rdfs:domain sg:Role ;
+    rdfs:range sg:Skill ;
+    rdfs:label "optional skill" ;
+    rdfs:comment "A skill that is useful but not required for a role (ESCO's 'optional'). Essential skills use sg:requiresSkill." .
+
+sg:usesSoftware a owl:ObjectProperty ;
+    rdfs:domain sg:Occupation ;
+    rdfs:range sg:Software ;
+    rdfs:label "uses software" ;
+    rdfs:comment "An occupation uses this software in its work (O*NET)." .
+
+sg:inDemandSoftware a owl:ObjectProperty ;
+    rdfs:subPropertyOf sg:usesSoftware ;
+    rdfs:label "in-demand software" ;
+    rdfs:comment "Software that O*NET flags as frequently requested in this occupation's job postings. A sub-property: every in-demand link is also a uses-software link." .
+
+sg:broaderSkill a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain sg:Skill ;
+    rdfs:range sg:Skill ;
+    rdfs:label "broader skill" ;
+    rdfs:comment "A more general skill: 'Python (computer programming)' has the broader skill 'computer programming'. Transitive." .
+
+sg:inGroup a owl:ObjectProperty ;
+    rdfs:range sg:SkillGroup ;
+    rdfs:label "in group" ;
+    rdfs:comment "Links a skill to a group it belongs to." .
+
+sg:iscoGroup a owl:ObjectProperty ;
+    rdfs:domain sg:EscoOccupation ;
+    rdfs:range sg:IscoGroup ;
+    rdfs:label "ISCO group" ;
+    rdfs:comment "Links an ESCO occupation to its ISCO-08 unit group." .
+
+sg:broaderGroup a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain sg:IscoGroup ;
+    rdfs:range sg:IscoGroup ;
+    rdfs:label "broader group" ;
+    rdfs:comment "Links an ISCO group to the group above it. Transitive." .
+
+sg:broaderOccupation a owl:ObjectProperty ;
+    rdfs:domain sg:Occupation ;
+    rdfs:range sg:Occupation ;
+    rdfs:label "broader occupation" ;
+    rdfs:comment "Links an ESCO occupation to the more general occupation it specialises." .
+
+sg:ratedFor a owl:ObjectProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range sg:OnetOccupation ;
+    rdfs:label "rated for" ;
+    rdfs:comment "The occupation a skill rating is about." .
+
+sg:ratedSkill a owl:ObjectProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range sg:OnetSkill ;
+    rdfs:label "rated skill" ;
+    rdfs:comment "The skill a skill rating is about." .
+
+# =====================================================================
+# Data properties
+# =====================================================================
+
+sg:importance a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "importance" ;
+    rdfs:comment "O*NET importance, from 1 (not important) to 5 (extremely important)." .
+
+sg:level a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillRating ;
+    rdfs:range xsd:decimal ;
+    rdfs:label "level" ;
+    rdfs:comment "O*NET level, from 0 to 7: how much of the skill the occupation needs." .
+
+sg:hotTechnology a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:Software ;
+    rdfs:range xsd:boolean ;
+    rdfs:label "hot technology" ;
+    rdfs:comment "O*NET's flag for software frequently requested across employers' job postings." .
+
+sg:reuseLevel a owl:DatatypeProperty ;
+    rdfs:domain sg:Skill ;
+    rdfs:range xsd:string ;
+    rdfs:label "reuse level" ;
+    rdfs:comment "ESCO's reuse level: transversal, cross-sector, sector-specific or occupation-specific." .
+
+sg:code a owl:DatatypeProperty ;
+    rdfs:range xsd:string ;
+    rdfs:label "code" ;
+    rdfs:comment "A classification code: ISCO-08, ESCO occupation code, O*NET-SOC code or O*NET element ID." .
+
+# =====================================================================
+# Annotation properties (SKOS), kept out of reasoning to stay in OWL 2 DL
+# =====================================================================
+
+skos:broadMatch a owl:AnnotationProperty ;
+    rdfs:comment "The object is a broader concept in another classification (used for the ESCO-O*NET crosswalk)." .
+skos:narrowMatch a owl:AnnotationProperty ;
+    rdfs:comment "The object is a narrower concept in another classification (used for the ESCO-O*NET crosswalk)." .
+skos:altLabel a owl:AnnotationProperty .
+skos:definition a owl:AnnotationProperty .
+
+# =====================================================================
+# Extracted facts (Phase 9): skills an LLM found in job-ad sentences
+# =====================================================================
+# Kept apart from what ESCO and O*NET state: each mention is its own node,
+# records which run produced it (PROV-O), and lives in a named graph, so a
+# query can always tell an extracted fact from a published one.
+
+
+sg:JobAdSentence a owl:Class ;
+    rdfs:label "Job-ad sentence" ;
+    rdfs:comment "A sentence from a job advertisement." .
+
+sg:SkillMention a owl:Class ;
+    rdfs:label "Skill mention" ;
+    rdfs:comment "An ESCO skill that a sentence asks for, as found by an extraction run. One node per sentence and skill." .
+
+sg:ExtractionRun a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label "Extraction run" ;
+    rdfs:comment "One run of the skill extractor: which models, which prompts, when." .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( sg:Person sg:Role sg:Skill sg:Course sg:JobAdSentence sg:SkillMention sg:ExtractionRun ) .
+
+sg:inSentence a owl:ObjectProperty ;
+    rdfs:domain sg:SkillMention ; rdfs:range sg:JobAdSentence ;
+    rdfs:label "in sentence" ;
+    rdfs:comment "The job-ad sentence a skill mention was found in." .
+
+sg:mentionedSkill a owl:ObjectProperty ;
+    rdfs:domain sg:SkillMention ; rdfs:range sg:Skill ;
+    rdfs:label "mentioned skill" ;
+    rdfs:comment "The ESCO skill a skill mention links to." .
+
+sg:rank a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillMention ; rdfs:range xsd:integer ;
+    rdfs:label "rank" ;
+    rdfs:comment "Position in the reranker's choice for the sentence: 1 is its best match." .
+
+sg:text a owl:DatatypeProperty ;
+    rdfs:domain sg:JobAdSentence ; rdfs:range xsd:string ;
+    rdfs:label "text" ;
+    rdfs:comment "The words of a job-ad sentence." .
+
+prov:wasGeneratedBy a owl:ObjectProperty .
+prov:startedAtTime a owl:DatatypeProperty .
+prov:Activity a owl:Class .
+
+# =====================================================================
+# Proficiency (Phase 11): how well a person has a skill
+# =====================================================================
+# sg:hasSkill is yes or no. To say *how well*, the claim becomes a node of
+# its own (an n-ary relation, like sg:SkillRating): who, which skill, at what
+# level, and on what evidence. sg:hasSkill is not lost: the property chain
+# below lets the reasoner derive it from every assertion, so queries written
+# for sg:hasSkill keep working.
+
+sg:SkillAssertion a owl:Class ;
+    rdfs:label "Skill assertion" ;
+    rdfs:comment "A claim that a person has a skill at a proficiency level, with the evidence for it. One node per person and skill." .
+
+sg:ProficiencyLevel a owl:Class ;
+    rdfs:label "Proficiency level" ;
+    rdfs:comment "A step on SkillGraph's four-level proficiency scale. The scale is closed: these four levels and no others." ;
+    owl:equivalentClass [ a owl:Class ; owl:oneOf ( sg:Novice sg:Intermediate sg:Advanced sg:Expert ) ] .
+
+sg:ProficiencyScale a skos:ConceptScheme ;
+    rdfs:label "SkillGraph proficiency scale" ;
+    rdfs:comment "Four ordered levels. Defined by this project; not taken from ESCO or O*NET, which rate occupations, not people." .
+
+sg:Novice a sg:ProficiencyLevel , skos:Concept ;
+    skos:inScheme sg:ProficiencyScale ; sg:ordinal 1 ;
+    rdfs:label "Novice" ;
+    skos:definition "Has learned the basics and can do simple tasks with guidance." .
+
+sg:Intermediate a sg:ProficiencyLevel , skos:Concept ;
+    skos:inScheme sg:ProficiencyScale ; sg:ordinal 2 ;
+    rdfs:label "Intermediate" ;
+    skos:definition "Can do routine tasks alone and knows where to look for the rest." .
+
+sg:Advanced a sg:ProficiencyLevel , skos:Concept ;
+    skos:inScheme sg:ProficiencyScale ; sg:ordinal 3 ;
+    rdfs:label "Advanced" ;
+    skos:definition "Handles non-routine problems and can review other people's work." .
+
+sg:Expert a sg:ProficiencyLevel , skos:Concept ;
+    skos:inScheme sg:ProficiencyScale ; sg:ordinal 4 ;
+    rdfs:label "Expert" ;
+    skos:definition "Sets direction for the skill in a team and teaches it to others." .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( sg:Novice sg:Intermediate sg:Advanced sg:Expert ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( sg:Person sg:Role sg:Skill sg:Course sg:SkillRating sg:SkillAssertion sg:ProficiencyLevel ) .
+
+sg:hasSkillAssertion a owl:ObjectProperty ;
+    rdfs:domain sg:Person ;
+    rdfs:range sg:SkillAssertion ;
+    rdfs:label "has skill assertion" ;
+    rdfs:comment "Links a person to one of their skill assertions." .
+
+sg:assertedSkill a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillAssertion ;
+    rdfs:range sg:Skill ;
+    rdfs:label "asserted skill" ;
+    rdfs:comment "The skill a skill assertion is about." .
+
+sg:proficiency a owl:ObjectProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:SkillAssertion ;
+    rdfs:range sg:ProficiencyLevel ;
+    rdfs:label "proficiency" ;
+    rdfs:comment "The level a skill assertion claims." .
+
+sg:ordinal a owl:DatatypeProperty , owl:FunctionalProperty ;
+    rdfs:domain sg:ProficiencyLevel ;
+    rdfs:range xsd:integer ;
+    rdfs:label "ordinal" ;
+    rdfs:comment "The position of a level on its scale, so levels can be compared: 1 is the lowest." .
+
+sg:evidence a owl:DatatypeProperty ;
+    rdfs:domain sg:SkillAssertion ;
+    rdfs:range xsd:string ;
+    rdfs:label "evidence" ;
+    rdfs:comment "What the claim rests on, such as 'self-assessed', 'course certificate' or 'used in a project'." .
+
+# A person has a skill if they have an assertion about it:
+#   hasSkillAssertion o assertedSkill  is a sub-property of  hasSkill
+sg:hasSkill owl:propertyChainAxiom ( sg:hasSkillAssertion sg:assertedSkill ) .
+
+# =====================================================================
+# Provenance (Phase 11): which source says so
+# =====================================================================
+# Each source is described once as a dcat:Dataset (title, publisher, version,
+# licence, where to get it), and every resource a loader writes points at the
+# dataset it came from with dcterms:source. The ESCO-O*NET crosswalk is a set
+# of links rather than resources, so it is described as a void:Linkset: which
+# datasets it connects and with which predicates.
+
+dcat:Dataset a owl:Class ;
+    rdfs:label "Dataset" ;
+    rdfs:comment "A published source of data (DCAT). Here: ESCO, O*NET, the crosswalk, and this project's own files." .
+
+void:Linkset a owl:Class ;
+    rdfs:label "Linkset" ;
+    rdfs:comment "A dataset whose triples link resources in two other datasets (VoID)." .
+
+# These terms belong to DCMI and VoID. They are declared here (OWL 2 DL needs
+# every term typed) but given no new axioms: adding a domain or range to a
+# term someone else owns would change its meaning for everyone who imports
+# this ontology. SHACL checks that sources are datasets instead.
+dcterms:source a owl:ObjectProperty ;
+    rdfs:label "source" ;
+    rdfs:comment "Used here for the dataset a resource's description comes from." .
+
+void:subjectsTarget a owl:ObjectProperty ; rdfs:label "subjects target" ;
+    rdfs:comment "The dataset the subjects of a linkset's triples belong to." .
+void:objectsTarget a owl:ObjectProperty ; rdfs:label "objects target" ;
+    rdfs:comment "The dataset the objects of a linkset's triples belong to." .
+void:linkPredicate a owl:AnnotationProperty ; rdfs:label "link predicate" ;
+    rdfs:comment "A predicate a linkset uses." .
+void:triples a owl:DatatypeProperty ; rdfs:label "triples" ;
+    rdfs:comment "How many triples a dataset or linkset has (in this graph)." .
+dcterms:title a owl:AnnotationProperty .
+dcterms:publisher a owl:AnnotationProperty .
+dcterms:license a owl:AnnotationProperty .
+dcterms:creator a owl:AnnotationProperty .
+dcat:version a owl:AnnotationProperty .
+dcat:landingPage a owl:AnnotationProperty .
+skos:inScheme a owl:AnnotationProperty .
+skos:Concept a owl:Class .
+skos:ConceptScheme a owl:Class .

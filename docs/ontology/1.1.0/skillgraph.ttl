@@ -1,0 +1,189 @@
+# SkillGraph ontology (Phase 3)
+#
+# The data file (data/skillgraph.ttl) says WHAT is true about specific things:
+# "Ben has the skill RDF". This file is the SCHEMA: what kinds of things exist,
+# how properties connect them, and rules a reasoner can use to derive new facts.
+
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+<https://rithika-sr.github.io/skillgraph/ontology> a owl:Ontology ;
+    owl:versionIRI <https://rithika-sr.github.io/skillgraph/ontology/1.1.0> ;
+    owl:versionInfo "1.1.0" ;
+    dcterms:creator "Rithika Sankar Rajeswari" ;
+    rdfs:label "SkillGraph ontology" ;
+    rdfs:comment "Schema for people, the skills they have, the roles they hold, the skills roles require, and the courses that teach skills." .
+
+# =====================================================================
+# Classes
+# =====================================================================
+
+sg:Person a owl:Class ;
+    rdfs:label "Person" ;
+    rdfs:comment "A human being who can have skills and hold roles." .
+
+sg:Role a owl:Class ;
+    rdfs:label "Role" ;
+    rdfs:comment "A job or position that requires a set of skills." .
+
+sg:Skill a owl:Class ;
+    rdfs:label "Skill" ;
+    rdfs:comment "An ability a person can have and a role can require." .
+
+sg:Course a owl:Class ;
+    rdfs:label "Course" ;
+    rdfs:comment "A learning resource that teaches one or more skills." .
+
+# ---- Disjointness (Phase 5): nothing can belong to two of these classes ----
+# Phase 1 decided that a course is not a skill: a course TEACHES a skill.
+# Writing that down as an axiom turns "a course used as a skill" from
+# something the reasoner quietly accepts (by inferring a second type) into a
+# contradiction it reports. The same reasoning applies to every pair of the
+# four top-level classes: no person is a role, no role is a skill, and so on.
+
+sg:Course owl:disjointWith sg:Skill .   # the Phase 1 decision, stated on its own
+
+[] a owl:AllDisjointClasses ;
+    rdfs:comment "Person, Role, Skill and Course are pairwise disjoint: an individual can be at most one of them. This includes Course vs Skill, stated separately above." ;
+    owl:members ( sg:Person sg:Role sg:Skill sg:Course ) .
+
+# ---- Skill hierarchy: every member of a subclass is also a Skill ----
+
+sg:ProgrammingSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Programming skill" ;
+    rdfs:comment "A skill in a general-purpose programming language." .
+
+sg:QuerySkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Query skill" ;
+    rdfs:comment "A skill in a language for querying data." .
+
+sg:SemanticWebSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Semantic Web skill" ;
+    rdfs:comment "A skill in a Semantic Web standard such as RDF, SPARQL, OWL or SHACL." .
+
+# ---- Phase 7: more skill areas for the SkillGraph Explorer ----
+# Deep learning is a kind of machine learning, and LLM/GenAI skills are a kind
+# of deep learning, so the reasoner infers the broader types automatically.
+
+sg:MachineLearningSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Machine learning skill" ;
+    rdfs:comment "A skill in statistics, classical machine learning or experimentation." .
+
+sg:DeepLearningSkill a owl:Class ;
+    rdfs:subClassOf sg:MachineLearningSkill ;
+    rdfs:label "Deep learning skill" ;
+    rdfs:comment "A machine learning skill based on neural networks." .
+
+sg:LLMSkill a owl:Class ;
+    rdfs:subClassOf sg:DeepLearningSkill ;
+    rdfs:label "LLM / GenAI skill" ;
+    rdfs:comment "A deep learning skill for building with large language models and generative AI." .
+
+sg:DataEngineeringSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Data engineering skill" ;
+    rdfs:comment "A skill in moving, storing, modelling and transforming data at scale." .
+
+sg:CloudSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Cloud skill" ;
+    rdfs:comment "A skill in cloud platforms, containers and infrastructure." .
+
+sg:VisualizationSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "Visualization skill" ;
+    rdfs:comment "A skill in presenting data visually, from chart design to BI tools." .
+
+sg:MLOpsSkill a owl:Class ;
+    rdfs:subClassOf sg:Skill ;
+    rdfs:label "MLOps skill" ;
+    rdfs:comment "A skill in deploying, tracking and operating machine learning systems." .
+
+# ---- A DEFINED class: membership is worked out by the reasoner ----
+# "A SemanticWebRole is exactly a Role that requires at least one SemanticWebSkill."
+# owl:equivalentClass makes this a definition (necessary AND sufficient),
+# so any Role meeting the condition is classified into it automatically.
+
+sg:SemanticWebRole a owl:Class ;
+    rdfs:label "Semantic Web role" ;
+    rdfs:comment "Defined class: any role that requires at least one Semantic Web skill. Never asserted by hand; the reasoner fills it in." ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            sg:Role
+            [ a owl:Restriction ;
+              owl:onProperty sg:requiresSkill ;
+              owl:someValuesFrom sg:SemanticWebSkill ]
+        )
+    ] .
+
+# =====================================================================
+# Object properties (link a thing to another thing)
+# domain = the class of the subject, range = the class of the object
+# =====================================================================
+
+sg:hasSkill a owl:ObjectProperty ;
+    rdfs:domain sg:Person ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "has skill" ;
+    rdfs:comment "Links a person to a skill they have." .
+
+sg:hasRole a owl:ObjectProperty ;
+    rdfs:domain sg:Person ;
+    rdfs:range  sg:Role ;
+    rdfs:label "has role" ;
+    rdfs:comment "Links a person to a role they hold." .
+
+sg:requiresSkill a owl:ObjectProperty ;
+    rdfs:domain sg:Role ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "requires skill" ;
+    rdfs:comment "Links a role to a skill needed to perform it." .
+
+sg:teaches a owl:ObjectProperty ;
+    rdfs:domain sg:Course ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "teaches" ;
+    rdfs:comment "Links a course to a skill it teaches." .
+
+# ---- Transitive: if A prerequisiteOf B and B prerequisiteOf C, then A prerequisiteOf C ----
+
+sg:prerequisiteOf a owl:ObjectProperty , owl:TransitiveProperty ;
+    rdfs:domain sg:Skill ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "prerequisite of" ;
+    rdfs:comment "Links a skill to a skill that builds on it: learn the subject before the object. Transitive." .
+
+# ---- Inverse: the same relationship read the other way round ----
+# sg:requires was used in Phase 1 ("SPARQL requires RDF"). Declaring it the
+# inverse of prerequisiteOf lets the reasoner derive "RDF prerequisiteOf SPARQL".
+
+sg:requires a owl:ObjectProperty ;
+    owl:inverseOf sg:prerequisiteOf ;
+    rdfs:domain sg:Skill ;
+    rdfs:range  sg:Skill ;
+    rdfs:label "requires" ;
+    rdfs:comment "Links a skill to a skill you need to learn first. Inverse of prerequisiteOf." .
+
+# =====================================================================
+# Annotation properties (Phase 7): links to other vocabularies
+# =====================================================================
+# Declared as annotation properties so the ontology stays in OWL 2 DL: they
+# describe our skills for people and other datasets, and don't take part in
+# reasoning.
+
+skos:exactMatch a owl:AnnotationProperty ;
+    rdfs:label "exact match" ;
+    rdfs:comment "Links a SkillGraph skill to an ESCO skill with the same meaning (from the SKOS vocabulary)." .
+
+skos:closeMatch a owl:AnnotationProperty ;
+    rdfs:label "close match" ;
+    rdfs:comment "Links a SkillGraph skill to an ESCO skill that is similar but not identical (from the SKOS vocabulary)." .

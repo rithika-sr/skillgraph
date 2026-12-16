@@ -6,7 +6,7 @@
 #   that nobody holds: if the OPTIONAL part doesn't match, ?holderName is
 #   simply left empty instead of the whole row disappearing.
 
-PREFIX sg:   <http://example.org/skillgraph#>
+PREFIX sg:   <https://rithika-sr.github.io/skillgraph/ontology#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 
 SELECT ?roleName ?skillName ?holderName

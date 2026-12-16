@@ -92,8 +92,10 @@ def test_mention_quads_live_in_one_named_graph_with_provenance():
     quads = mentions.mention_quads([("Use SQL daily.", ["u:1", "u:0"])], "run-x", "test run", "2026-01-01")
     store = Store()
     store.extend(quads)
-    assert {q.graph_name.value for q in quads} == {"http://example.org/skillgraph/real/graph/extracted/run-x"}
-    q = """PREFIX sg: <http://example.org/skillgraph#> PREFIX prov: <http://www.w3.org/ns/prov#>
+    assert {q.graph_name.value for q in quads} == {
+        "https://rithika-sr.github.io/skillgraph/id/graph/extracted/run-x"
+    }
+    q = """PREFIX sg: <https://rithika-sr.github.io/skillgraph/ontology#> PREFIX prov: <http://www.w3.org/ns/prov#>
            SELECT ?skill ?rank WHERE { GRAPH ?g { ?m sg:mentionedSkill ?skill ; sg:rank ?rank ;
            prov:wasGeneratedBy ?run . ?run a sg:ExtractionRun } } ORDER BY ?rank"""
     assert [(r["skill"].value, int(r["rank"].value)) for r in store.query(q)] == [("u:1", 1), ("u:0", 2)]

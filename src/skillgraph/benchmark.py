@@ -24,7 +24,7 @@ from rdflib import OWL, RDF, Graph, URIRef
 from . import reason
 from .config import BUILD, ONTOLOGY, REAL_ONTOLOGY, ROOT
 
-SG = "http://example.org/skillgraph#"
+SG = "https://rithika-sr.github.io/skillgraph/ontology#"
 CURATED = [ONTOLOGY, ROOT / "data" / "skillgraph.ttl", ROOT / "data" / "skillgraph_extended.ttl"]
 REAL = [REAL_ONTOLOGY, BUILD / "real.nt"]
 

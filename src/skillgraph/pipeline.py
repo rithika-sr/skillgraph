@@ -70,7 +70,12 @@ def main() -> None:
     if not conforms:
         print(report[:4000], file=sys.stderr)
         fail("the real data does not conform to ontology/skillgraph_real.shapes.ttl")
-    print(f"2. SHACL: conforms ({secs:.1f} s)")
+    for profile in PROFILES:
+        ok, text, _ = validate(Graph().parse(profile))
+        if not ok:
+            print(text[:4000], file=sys.stderr)
+            fail(f"{profile.name} does not conform to ontology/skillgraph_real.shapes.ttl")
+    print(f"2. SHACL: real data and {len(PROFILES)} profile(s) conform ({secs:.1f} s)")
 
     store, info = open_store()
     stats["reasoning"] = info

@@ -4,13 +4,17 @@
 # "Ben has the skill RDF". This file is the SCHEMA: what kinds of things exist,
 # how properties connect them, and rules a reasoner can use to derive new facts.
 
-@prefix sg:   <http://example.org/skillgraph#> .
+@prefix sg:   <https://rithika-sr.github.io/skillgraph/ontology#> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
 @prefix rdf:  <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
 
-<http://example.org/skillgraph> a owl:Ontology ;
+<https://rithika-sr.github.io/skillgraph/ontology> a owl:Ontology ;
+    owl:versionIRI <https://rithika-sr.github.io/skillgraph/ontology/1.1.0> ;
+    owl:versionInfo "1.1.0" ;
+    dcterms:creator "Rithika Sankar Rajeswari" ;
     rdfs:label "SkillGraph ontology" ;
     rdfs:comment "Schema for people, the skills they have, the roles they hold, the skills roles require, and the courses that teach skills." .
 

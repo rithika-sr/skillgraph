@@ -15,14 +15,19 @@ from collections import Counter
 from pathlib import Path
 
 from rdflib import RDF, RDFS, XSD, Graph, Literal, Namespace, URIRef
-from rdflib.namespace import SKOS
+from rdflib.namespace import DCAT, DCTERMS, SKOS, VOID
 
 from .config import BUILD, ONET_VERSION, RAW
 
-SG = Namespace("http://example.org/skillgraph#")
-SGR = Namespace("http://example.org/skillgraph/real/")  # identifiers this project mints
+SG = Namespace("https://rithika-sr.github.io/skillgraph/ontology#")
+SGR = Namespace("https://rithika-sr.github.io/skillgraph/id/")  # identifiers this project mints
 ONET_OCC = "https://www.onetonline.org/link/summary/"
 ONET_ELEMENT = "https://www.onetonline.org/find/descriptor/result/"
+
+# The sources, each described once as a dcat:Dataset (see add_sources).
+ESCO_DS = SGR["dataset/esco-v1.1.0"]
+ONET_DS = SGR["dataset/onet-31.1"]
+CROSSWALK_DS = SGR["dataset/esco-onet-crosswalk-v1"]
 
 ESCO_TYPE = {"knowledge": SG.Knowledge, "skill": SG.Competence}
 CROSSWALK_MATCH = {
@@ -47,6 +52,12 @@ def onet_element(element_id: str) -> URIRef:
     return URIRef(ONET_ELEMENT + element_id)
 
 
+def _new(g: Graph, node, cls, source) -> None:
+    """Type a resource and record which dataset it comes from."""
+    g.add((node, RDF.type, cls))
+    g.add((node, DCTERMS.source, source))
+
+
 def _label(g: Graph, node, text: str) -> None:
     if text:
         g.add((node, RDFS.label, Literal(text, datatype=XSD.string)))
@@ -58,7 +69,7 @@ def _label(g: Graph, node, text: str) -> None:
 def add_esco(g: Graph, data: dict) -> None:
     for uri, grp in data["isco_groups"].items():
         node = URIRef(uri)
-        g.add((node, RDF.type, SG.IscoGroup))
+        _new(g, node, SG.IscoGroup, ESCO_DS)
         _label(g, node, grp["label"])
         if grp["code"]:
             g.add((node, SG.code, Literal(grp["code"])))
@@ -69,7 +80,7 @@ def add_esco(g: Graph, data: dict) -> None:
     skills = data["skills"]
     for uri, occ in data["occupations"].items():
         node = URIRef(uri)
-        g.add((node, RDF.type, SG.EscoOccupation))
+        _new(g, node, SG.EscoOccupation, ESCO_DS)
         _label(g, node, occ["label"])
         if occ["code"]:
             g.add((node, SG.code, Literal(occ["code"])))
@@ -92,7 +103,7 @@ def add_esco(g: Graph, data: dict) -> None:
 
     for uri, sk in skills.items():
         node = URIRef(uri)
-        g.add((node, RDF.type, ESCO_TYPE.get(sk["type"], SG.Skill)))
+        _new(g, node, ESCO_TYPE.get(sk["type"], SG.Skill), ESCO_DS)
         _label(g, node, sk["label"])
         if sk["description"]:
             g.add((node, SKOS.definition, Literal(sk["description"])))
@@ -108,7 +119,7 @@ def add_esco(g: Graph, data: dict) -> None:
             if grp["uri"] in skills:  # a skill can sit under another skill: that's broaderSkill, not a group
                 continue
             g.add((node, SG.inGroup, gnode))
-            g.add((gnode, RDF.type, SG.SkillGroup))
+            _new(g, gnode, SG.SkillGroup, ESCO_DS)
             _label(g, gnode, grp["label"])
 
 
@@ -123,7 +134,7 @@ def read_tsv(path: Path) -> list[dict]:
 def add_onet_occupations(g: Graph, rows: list[dict]) -> None:
     for r in rows:
         node = onet_occupation(r["O*NET-SOC Code"])
-        g.add((node, RDF.type, SG.OnetOccupation))
+        _new(g, node, SG.OnetOccupation, ONET_DS)
         _label(g, node, r["Title"])
         g.add((node, SG.code, Literal(r["O*NET-SOC Code"])))
         g.add((node, SKOS.definition, Literal(r["Description"])))
@@ -136,7 +147,7 @@ def add_onet_ratings(g: Graph, rows: list[dict], group_label: str) -> Counter:
     """
     stats: Counter = Counter()
     group = SGR["onet-skill-group/" + slug(group_label)]
-    g.add((group, RDF.type, SG.SkillGroup))
+    _new(g, group, SG.SkillGroup, ONET_DS)
     _label(g, group, group_label)
     for r in rows:
         if r["Recommend Suppress"] == "Y":
@@ -147,12 +158,12 @@ def add_onet_ratings(g: Graph, rows: list[dict], group_label: str) -> Counter:
             continue
         code, element = r["O*NET-SOC Code"], r["Element ID"]
         skill = onet_element(element)
-        g.add((skill, RDF.type, SG.OnetSkill))
+        _new(g, skill, SG.OnetSkill, ONET_DS)
         _label(g, skill, r["Element Name"])
         g.add((skill, SG.code, Literal(element)))
         g.add((skill, SG.inGroup, group))
         rating = SGR[f"rating/{code}/{element}"]
-        g.add((rating, RDF.type, SG.SkillRating))
+        _new(g, rating, SG.SkillRating, ONET_DS)
         g.add((rating, SG.ratedFor, onet_occupation(code)))
         g.add((rating, SG.ratedSkill, skill))
         g.add((rating, scale, Literal(r["Data Value"], datatype=XSD.decimal)))
@@ -172,11 +183,11 @@ def add_onet_software(g: Graph, rows: list[dict]) -> Counter:
             )
         sw = SGR["software/" + key]
         cat = SGR["software-category/" + r["Element ID"]]
-        g.add((sw, RDF.type, SG.Software))
+        _new(g, sw, SG.Software, ONET_DS)
         _label(g, sw, r["Workplace Example"])
         g.add((sw, SG.hotTechnology, Literal(r["Hot Technology"] == "Y")))
         g.add((sw, SG.inGroup, cat))
-        g.add((cat, RDF.type, SG.SkillGroup))
+        _new(g, cat, SG.SkillGroup, ONET_DS)
         _label(g, cat, r["Element Name"])
         g.add((cat, SG.code, Literal(r["Element ID"])))
         prop = SG.inDemandSoftware if r["In Demand"] == "Y" else SG.usesSoftware
@@ -213,6 +224,47 @@ def add_crosswalk(g: Graph, rows: list[dict], esco_occupations: set[str]) -> Cou
     return stats
 
 
+# ---------------------------------------------------------------- sources
+
+
+def add_sources(g: Graph, crosswalk: Counter) -> None:
+    """Describe each source once: what it is, who publishes it, which version, under what terms."""
+
+    def dataset(node, title, publisher, version, page, licence=None):
+        g.add((node, RDF.type, DCAT.Dataset))
+        g.add((node, DCTERMS.title, Literal(title)))
+        g.add((node, DCTERMS.publisher, Literal(publisher)))
+        g.add((node, DCAT.version, Literal(version)))
+        g.add((node, DCAT.landingPage, URIRef(page)))
+        if licence:
+            g.add((node, DCTERMS.license, URIRef(licence)))
+
+    # ESCO's pages state no data licence (its API software is EUPL 1.2), so none is claimed here.
+    dataset(ESCO_DS, "ESCO", "European Commission", "v1.1.0", "https://esco.ec.europa.eu/")
+    dataset(
+        ONET_DS,
+        "O*NET 31.1 Database",
+        "US Department of Labor, Employment and Training Administration",
+        "31.1",
+        "https://www.onetcenter.org/database.html",
+        "https://creativecommons.org/licenses/by/4.0/",
+    )
+    dataset(
+        CROSSWALK_DS,
+        "ESCO - O*NET-SOC crosswalk",
+        "European Commission and US Department of Labor",
+        "v1 (ESCO v1.1.0)",
+        "https://esco.ec.europa.eu/en/use-esco/other-crosswalks",
+    )
+    g.add((CROSSWALK_DS, RDF.type, VOID.Linkset))
+    g.add((CROSSWALK_DS, VOID.subjectsTarget, ESCO_DS))
+    g.add((CROSSWALK_DS, VOID.objectsTarget, ONET_DS))
+    for match, n in sorted(crosswalk.items()):
+        if n:
+            g.add((CROSSWALK_DS, VOID.linkPredicate, CROSSWALK_MATCH[match]))
+    g.add((CROSSWALK_DS, VOID.triples, Literal(sum(crosswalk.values()))))
+
+
 # ---------------------------------------------------------------- main
 
 
@@ -220,6 +272,9 @@ def build(raw: Path = RAW) -> tuple[Graph, dict]:
     g = Graph()
     g.bind("sg", SG)
     g.bind("sgr", SGR)
+    g.bind("dcterms", DCTERMS)
+    g.bind("dcat", DCAT)
+    g.bind("void", VOID)
     esco = json.loads((raw / "esco" / "esco_slice.json").read_text())
     add_esco(g, esco)
 
@@ -231,6 +286,7 @@ def build(raw: Path = RAW) -> tuple[Graph, dict]:
     xwalk = add_crosswalk(
         g, read_crosswalk(raw / "crosswalk" / "esco_onet_crosswalk.csv"), set(esco["occupations"])
     )
+    add_sources(g, xwalk)
     stats = {
         "esco_retrieved": esco["retrieved"],
         "triples": len(g),

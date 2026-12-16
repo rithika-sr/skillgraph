@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: setup data build gap benchmark extract-eval extract-test mentions qa-dev qa-test ask test lint
+.PHONY: setup data build gap benchmark extract-eval extract-test mentions qa-dev qa-test ask ontology-docs test lint
 
 setup:            ## install everything, including Jupyter and the notebook extras
 	$(PY) -m pip install -r requirements.txt -r requirements-ci.txt
@@ -34,6 +34,9 @@ qa-test:          ## the same on the 32 held-out test questions
 
 ask:              ## ask one question, e.g. make ask Q="Which skills does a data scientist need?"
 	cd src && $(PY) -m skillgraph.nl2sparql "$(Q)"
+
+ontology-docs:    ## regenerate the ontology reference page and Turtle copies in docs/ontology/
+	cd src && $(PY) -m skillgraph.ontodoc
 
 test:
 	$(PY) -m pytest -q

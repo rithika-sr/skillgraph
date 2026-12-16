@@ -28,7 +28,7 @@ from rdflib.namespace import OWL, SKOS
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "data"
-SG = Namespace("http://example.org/skillgraph#")
+SG = Namespace("https://rithika-sr.github.io/skillgraph/ontology#")
 OWLRL_ERROR = URIRef("http://www.daml.org/2002/03/agents/agent-ont#error")
 
 DATA_FILES = [ROOT / "data" / "skillgraph.ttl", ROOT / "data" / "skillgraph_extended.ttl"]

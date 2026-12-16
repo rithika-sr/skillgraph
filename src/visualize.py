@@ -20,7 +20,7 @@ from rdflib import Graph, Namespace, RDF, RDFS, URIRef
 
 ROOT = Path(__file__).resolve().parent.parent
 OUTPUT = ROOT / "docs" / "skillgraph.html"
-SG = Namespace("http://example.org/skillgraph#")
+SG = Namespace("https://rithika-sr.github.io/skillgraph/ontology#")
 
 # Node classes, most specific first. Colours are the first six slots of a
 # colour-blind-checked categorical palette, in fixed order. Shape is a second
@@ -46,7 +46,7 @@ EDGE_WRITTEN = "#8c8c8c"  # neutral: hue is reserved for node classes
 EDGE_INFERRED = "#8c8c8c"
 
 GAP_QUERY = """
-PREFIX sg: <http://example.org/skillgraph#>
+PREFIX sg: <https://rithika-sr.github.io/skillgraph/ontology#>
 SELECT ?person ?role ?skill ?course
 WHERE {
     ?person a sg:Person ;

@@ -11,6 +11,7 @@ inside Oxigraph, repeated until nothing new is added:
     inverse properties   ?s p ?o, p inverse q     =>  ?o q ?s
     transitive props     ?a p ?b, ?b p ?c         =>  ?a p ?c
     defined classes      C ≡ A ⊓ ∃p.B             =>  members of C
+    property chains      p1 o p2 ⊑ p              =>  ?x p1 ?y, ?y p2 ?z  =>  ?x p ?z
 
 tests/test_reason.py checks that these rules give exactly the same facts
 about our individuals as owlrl does on the hand-written graph.
@@ -55,6 +56,12 @@ RULES = {
         INSERT { ?o ?q ?s }
         WHERE  { { ?p owl:inverseOf ?q } UNION { ?q owl:inverseOf ?p }
                  ?s ?p ?o . FILTER NOT EXISTS { ?o ?q ?s } }""",
+    # Two-step chains only: that is all the ontology uses.
+    "property_chain": """
+        INSERT { ?x ?p ?z }
+        WHERE  { ?p owl:propertyChainAxiom ?chain .
+                 ?chain rdf:first ?p1 ; rdf:rest ?rest . ?rest rdf:first ?p2 ; rdf:rest rdf:nil .
+                 ?x ?p1 ?y . ?y ?p2 ?z . FILTER NOT EXISTS { ?x ?p ?z } }""",
     "defined_class": """
         INSERT { ?x a ?defined }
         WHERE  { ?defined owl:equivalentClass ?expr .

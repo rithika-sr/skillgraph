@@ -26,6 +26,16 @@ def test_rules_match_owlrl_on_hand_written_graph():
     assert result["facts_compared"] > 500
 
 
+def test_rules_match_owlrl_with_real_ontology():
+    """Covers the real-data axioms too: sub-properties, the property chain, functional properties."""
+    result = benchmark.compare([ONTOLOGY, REAL_ONTOLOGY, FIXTURE])
+    assert result["identical"], (result["only_owlrl"], result["only_rules"])
+
+
+def test_property_chain_derives_has_skill(store):
+    assert ask(store, f"<{EX}pat> sg:hasSkill <{EX}statistics> , <{EX}sparqlDialect>")
+
+
 def ask(store, pattern: str) -> bool:
     return bool(store.query(gaps.PREFIXES + f"ASK {{ {pattern} }}"))
 
@@ -81,8 +91,9 @@ def test_onet_view_prefers_exact_matches(store):
 def _validate(extra: str = "") -> bool:
     g = Graph().parse(FIXTURE)
     g.parse(
-        data="@prefix sg: <http://example.org/skillgraph#> . @prefix ex: <http://example.org/test/> . "
-        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> . " + extra,
+        data="@prefix sg: <https://rithika-sr.github.io/skillgraph/ontology#> . @prefix ex: <http://example.org/test/> . "
+        "@prefix xsd: <http://www.w3.org/2001/XMLSchema#> . @prefix dcterms: <http://purl.org/dc/terms/> . "
+        + extra,
         format="turtle",
     )
     conforms, _, _ = pyshacl.validate(
@@ -98,10 +109,20 @@ def test_shapes_accept_fixture():
 @pytest.mark.parametrize(
     "bad",
     [
-        'ex:r2 a sg:SkillRating ; sg:ratedFor ex:onetAnalyst ; sg:ratedSkill ex:math ; sg:importance "6"^^xsd:decimal .',
+        'ex:r2 a sg:SkillRating ; sg:ratedFor ex:onetAnalyst ; sg:ratedSkill ex:math ; sg:importance "6"^^xsd:decimal ;'
+        " dcterms:source ex:onetTest .",  # importance above 5
         "ex:queryLanguages sg:broaderSkill ex:sparqlDialect .",  # a cycle
-        'ex:onetBad a sg:OnetOccupation ; rdfs:label "Bad" ; sg:code "1511" .',  # malformed O*NET-SOC code
-        'ex:orphan a sg:EscoOccupation ; sg:code "1" ; sg:requiresSkill ex:statistics .',  # no label, no group
+        'ex:onetBad a sg:OnetOccupation ; rdfs:label "Bad" ; sg:code "1511" ; dcterms:source ex:onetTest .',
+        'ex:orphan a sg:EscoOccupation ; sg:code "1" ; sg:requiresSkill ex:statistics ; dcterms:source ex:escoTest .',
+        # Phase 11: provenance and proficiency
+        'ex:unsourced a sg:Knowledge ; rdfs:label "no source" .',  # no dcterms:source
+        'ex:twoSources a sg:Knowledge ; rdfs:label "x" ; dcterms:source ex:escoTest , ex:onetTest .',
+        'ex:notADataset a sg:Knowledge ; rdfs:label "x" ; dcterms:source ex:statistics .',
+        "ex:patX a sg:SkillAssertion ; sg:assertedSkill ex:reporting ; sg:proficiency sg:Guru ;"
+        " dcterms:source ex:profiles .",  # not on the scale
+        "ex:patY a sg:SkillAssertion ; sg:assertedSkill ex:reporting ; dcterms:source ex:profiles .",  # no level
+        "ex:pat sg:hasSkillAssertion ex:patZ . ex:patZ a sg:SkillAssertion ; sg:assertedSkill ex:statistics ;"
+        " sg:proficiency sg:Expert ; dcterms:source ex:profiles .",  # a second claim about statistics
     ],
 )
 def test_shapes_reject_bad_data(bad):

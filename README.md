@@ -40,18 +40,18 @@ The same ontology, reasoning and validation, run on two official skills classifi
 | [O\*NET 31.1](https://www.onetcenter.org/database.html) (US Department of Labor, CC BY 4.0) | all 1,016 occupations, 31,850 importance ratings and 31,693 level ratings, 8,753 named software products (2,387 flagged in-demand for an occupation) |
 | [ESCO–O\*NET crosswalk](https://esco.ec.europa.eu/en/use-esco/other-crosswalks) (ESCO + US DOL) | 118 links: 66 of the 78 ESCO occupations get at least one O\*NET match |
 
-**244K triples**, linked to the hand-written graph through its existing ESCO links (9 of its 12 land in this slice).
+**287K triples** (244K of data plus 42,934 `dcterms:source` links, one per resource), linked to the hand-written graph through its existing ESCO links (9 of its 12 land in this slice).
 Real resources keep their official identifiers: ESCO URIs, and O\*NET OnLine pages for O\*NET occupations and skills.
 
 **Results (measured on a laptop, Apple silicon):**
 
 | | |
 |---|---|
-| Convert raw downloads to RDF | 5.4 s |
-| SHACL validation of all 244K triples | 7.5 s, conforms (it caught two real modelling bugs first, below) |
-| Reasoning with targeted SPARQL rules in [Oxigraph](https://github.com/oxigraph/oxigraph) | **0.62 s**, +14.7K facts |
-| Reasoning with owlrl (full OWL 2 RL) | 81.2 s |
-| Same facts? | **Yes:** both derive the same 168,290 facts about individuals ([`benchmark.py`](src/skillgraph/benchmark.py)) |
+| Convert raw downloads to RDF | 6.1 s |
+| SHACL validation of all 287K triples | 11.5 s, conforms (it caught two real modelling bugs first, below) |
+| Reasoning with targeted SPARQL rules in [Oxigraph](https://github.com/oxigraph/oxigraph) | **1.3 s**, +14.7K facts |
+| Reasoning with owlrl (full OWL 2 RL) | 136.6 s |
+| Same facts? | **Yes:** both derive the same 168,294 facts about individuals ([`benchmark.py`](src/skillgraph/benchmark.py)) |
 
 **A real gap analysis.** A synthetic sample profile ([`data/profiles/sample_analyst.ttl`](data/profiles/sample_analyst.ttl))
 against ESCO's *data scientist*:
@@ -133,19 +133,57 @@ development and 32 are held out. A question counts as correct when the returned 
 | System (32 held-out questions) | Exact | F1 |
 |---|---|---|
 | Plain RAG over entity documents | 9/32 (0.28) | 0.40 |
-| **NL→SPARQL: schema + entity lookup + repair** | **18/32 (0.56)** | **0.68** |
+| **NL→SPARQL: schema + entity lookup + repair** | **21/32 (0.66)** | **0.71** |
 
-On the dev questions, each step helped: schema only 8/16, + entity lookup 10/16, + repair 12/16 (RAG: 7/16).
-Prompts were changed using dev failures only, and the test split was run once
-([`evaluate_qa.py`](src/skillgraph/evaluate_qa.py)). One caveat: a prompt example (*Statisticians' level of
-Writing*) is close to test question R3 (*Statisticians' level of Mathematics*), which SPARQL got right; without
-R3 it is 17/31.
+On the dev questions: schema only 8/16, + entity lookup 12/16, + repair 12/16 (RAG: 7/16). Prompts were changed
+using dev failures only ([`evaluate_qa.py`](src/skillgraph/evaluate_qa.py)).
 
-**Where each one fails.** RAG got all 4 lookups right but none of the counts, ratings or joins: it can't count what
-it can't see in 8 documents. SPARQL got every count right, but 0 of 4 hierarchy questions. The model writes
-`sg:broaderSkill*` even though the reasoner has already closed those links and the prompt says not to, and `*`
-also returns the starting skill. Most remaining errors are wrong graph shapes (a property on the wrong node) rather
-than syntax errors.
+**How stable is that?** The first measurement, before the Phase 11 ontology changes, was 18/32 (F1 0.68). Phase 11
+changed the schema summary and every IRI in the prompt but no prompt wording, and the same pipeline scored 21/32:
+joins, lookups and ratings went up, counts went down from 4/4 to 2/4. On 32 questions, a swing of three is what a
+prompt change you didn't tune for can do, so read the gap to RAG (about 2×), not the exact score. One more caveat: a
+prompt example (*Statisticians' level of Writing*) is close to test question R3 (*Statisticians' level of
+Mathematics*), which SPARQL got right both times; without R3 it is 20/31.
+
+**Where each one fails.** RAG got all 4 lookups right but no counts, ratings or joins: it can't count what it can't
+see in 8 documents. SPARQL got 0 of 4 hierarchy questions in both runs. The model writes `sg:broaderSkill*` even
+though the reasoner has already closed those links and the prompt says not to, and `*` also returns the starting
+skill. Most other errors are wrong graph shapes (a property on the wrong node) rather than syntax errors.
+
+## The ontology as a product
+
+The schema is published, versioned and tested like code. **Reference page:**
+[rithika-sr.github.io/skillgraph/ontology](https://rithika-sr.github.io/skillgraph/ontology/), and every term
+IRI opens its own entry (try [`sg:SkillAssertion`](https://rithika-sr.github.io/skillgraph/ontology/#SkillAssertion)).
+
+**How well, not just whether.** `sg:hasSkill` only says yes or no. A person's skill is now an `sg:SkillAssertion`
+node: which skill, at which of four proficiency levels, on what evidence, from which source. The levels are a closed
+SKOS scale (`owl:oneOf`, with an order you can compare). `sg:hasSkill` still works, because the reasoner derives it
+through an OWL **property chain**:
+
+```turtle
+sg:hasSkill owl:propertyChainAxiom ( sg:hasSkillAssertion sg:assertedSkill ) .
+```
+
+```
+$ make gap
+  held          statistics  [Advanced]
+  held          data mining  [Intermediate]
+  held          SPARQL  [Novice]
+```
+
+**Where each fact comes from.** ESCO v1.1.0, O\*NET 31.1 and the sample profiles are each described once as a
+DCAT dataset (publisher, version, landing page, licence where one is published), and every resource a loader writes
+points at its dataset with `dcterms:source`. The ESCO–O\*NET crosswalk is a set of links, so it is described as a
+VoID linkset: which datasets it connects and with which SKOS predicates. SHACL refuses any resource without exactly
+one source.
+
+**Requirements written as tests.** 12 [competency questions](ontology/competency_questions.yaml) ("Which of a
+person's skills are held below Intermediate?", "Which dataset says this occupation requires this skill?") each have
+a SPARQL query and an expected answer on a small fixture, run in CI. Ontology lint tests check that every term has a
+label and a comment, that the data uses no undeclared `sg:` terms, that no axioms are added to terms owned by other
+vocabularies, and that both ontologies carry a version IRI. The SPARQL-rule reasoner, now with property chains, is
+still checked fact-for-fact against owlrl.
 
 ## What this project shows
 
@@ -159,9 +197,10 @@ than syntax errors.
 | **HermiT vs owlrl** | [notebook 05](notebooks/05_owlready2_reasoning.ipynb) | A tableau OWL 2 DL reasoner vs a rule-based OWL 2 RL one: same answers here, different behaviour on contradictions and "or" |
 | **Open vs closed world** | notebooks 03–05, the Explorer's About tab | OWL infers from what's stated; SHACL and the gap analysis treat what's missing as missing |
 | **A checked data pipeline** | [`src/export.py`](src/export.py) | Reason, then refuse to publish if the data is inconsistent, fails SHACL or has a prerequisite cycle |
-| **Real data at scale** | [`src/skillgraph/`](src/skillgraph/) | ESCO + O\*NET + crosswalk, 244K triples; SPARQL-rule reasoning checked fact-for-fact against owlrl, 130× faster |
+| **Real data at scale** | [`src/skillgraph/`](src/skillgraph/) | ESCO + O\*NET + crosswalk, 287K triples; SPARQL-rule reasoning checked fact-for-fact against owlrl, about 100× faster |
 | **LLM extraction + evaluation** | [`src/skillgraph/extraction.py`](src/skillgraph/extraction.py) | Local Qwen2.5-7B extracts and links skills to all 13,891 ESCO skills: RP@5 0.591 vs 0.464 for embeddings alone, on a held-out benchmark |
-| **Provenance** | [`src/skillgraph/mentions.py`](src/skillgraph/mentions.py) | Extracted facts in their own named graph with PROV-O, checked by SHACL |
+| **Provenance** | [`src/skillgraph/mentions.py`](src/skillgraph/mentions.py), [`to_rdf.py`](src/skillgraph/to_rdf.py) | Every source a DCAT dataset, the crosswalk a VoID linkset, extracted facts in a named graph with PROV-O; all checked by SHACL |
+| **Ontology engineering** | [reference page](https://rithika-sr.github.io/skillgraph/ontology/), [`competency_questions.yaml`](ontology/competency_questions.yaml) | Proficiency as an n-ary relation with a property chain, a resolvable versioned namespace, 12 competency questions and lint rules run in CI |
 | **Web app** | [`docs/index.html`](docs/index.html) | Vanilla JS, Cytoscape.js + fcose, Oxigraph (WebAssembly), light/dark, responsive; no build step, no server |
 
 **Stack:** Python · [rdflib](https://rdflib.readthedocs.io/) · [owlrl](https://owl-rl.readthedocs.io/) ·
@@ -220,6 +259,8 @@ make qa-test        # the held-out 32 (about 12 minutes)
 make ask Q="Which courses teach a skill that Ada has?"
 ```
 
+`make ontology-docs` regenerates the ontology reference page in `docs/ontology/` from the Turtle files.
+
 LLM answers are cached in `data/build/llm_cache/`, so reruns are instant and give the same numbers.
 
 To try the Explorer locally, serve the folder (it loads its data with `fetch`, which browsers block for `file://` pages):
@@ -233,7 +274,8 @@ python -m http.server --directory docs 8000
 ```
 data/        RDF data (Turtle): the core teaching graph, the extended Explorer dataset, deliberately broken examples,
              and a synthetic sample profile (profiles/); downloads go to raw/ and build output to build/, both ignored
-ontology/    OWL ontology (the schema) and SHACL shapes (the validation rules), each with a real-data extension
+ontology/    OWL ontology (the schema) and SHACL shapes (the validation rules), each with a real-data extension,
+             and the competency questions the ontology must answer
 queries/     SPARQL queries (.rq), each with a comment explaining it; also the Explorer's example queries
 notebooks/   One notebook per phase, with outputs saved
 src/         export.py (data for the Explorer), check_explorer.py (browser tests + media),
@@ -242,7 +284,8 @@ src/skillgraph/  real data: download, to_rdf, pipeline (gates), reason (SPARQL r
              extraction and its evaluation; nl2sparql, rag_baseline, evaluate_qa
 data/questions/  48 questions with gold SPARQL for the NL->SPARQL evaluation
 tests/       pytest, on synthetic fixtures (no network)
-docs/        GitHub Pages: the Explorer (index.html), its data (data/), the classic view, screenshots
+docs/        GitHub Pages: the Explorer (index.html), its data (data/), the classic view, screenshots,
+             and the ontology reference page (ontology/, generated by src/skillgraph/ontodoc.py)
 ```
 
 ## Roadmap
@@ -257,7 +300,8 @@ docs/        GitHub Pages: the Explorer (index.html), its data (data/), the clas
 - [x] **Phase 8** — Real data: ESCO + O\*NET + their crosswalk in Oxigraph, SPARQL-rule reasoning verified against owlrl, SHACL gates, tests and CI
 - [x] **Phase 9** — LLM skill extraction linked to ESCO, scored on the TECH benchmark, written back with provenance
 - [x] **Phase 10** — Questions in plain English: NL→SPARQL with entity lookup and repair, scored by execution accuracy against plain RAG
-- [ ] **Next** — ontology engineering: proficiency levels, provenance for every source, competency-question tests
+- [x] **Phase 11** — Ontology engineering: proficiency levels with a property chain, DCAT/VoID provenance for every source, a resolvable versioned namespace, competency questions and lint rules as tests
+- [ ] **Next** — engineering polish: one command for the whole build, a container, documentation of the code
 
 ## What I learned
 
@@ -274,7 +318,7 @@ The graph appears when triples share nodes: Ada has Python, and the Data Enginee
 so both point at the same `sg:Python` node.
 
 **URIs vs literals.**
-- A **URI** like `sg:Python` (short for `<http://example.org/skillgraph#Python>`) is a globally unique
+- A **URI** like `sg:Python` (short for `<https://rithika-sr.github.io/skillgraph/ontology#Python>`) is a globally unique
   identifier for a *thing*. That thing can be the subject of more triples, and other datasets can link
   to it.
 - A **literal** like `"Python"` is just a value: text, a number, a date. It can only be an object,
@@ -599,10 +643,11 @@ writing any triples.
 **Reason with the rules you use.** owlrl applies all of OWL 2 RL to every triple: 0.3 s on the hand-written graph,
 81 s and about 0.5 GB on the real one. The ontology only uses six kinds of rule (subclass, sub-property,
 domain/range, inverse, transitive, one defined-class pattern), so [`reason.py`](src/skillgraph/reason.py) runs those as
-SPARQL updates in Oxigraph until a round adds nothing: 0.62 s. The speed only counts if the answers match, so
+SPARQL updates in Oxigraph until a round adds nothing: 0.62 s (on the Phase 8 graph). The speed only counts if the answers match, so
 [`benchmark.py`](src/skillgraph/benchmark.py) compares the facts both produce about individuals (types and links),
 leaving out OWL bookkeeping like `owl:sameAs x x` that nothing queries. They are identical on both graphs (590 and
-168,290 facts), and a test keeps it that way. The trade-off: add an OWL feature to the ontology and you must add its rule.
+168,290 facts), and a test keeps it that way. The trade-off: add an OWL feature to the ontology and you must add its rule
+(Phase 11 did exactly that, for property chains).
 
 **Hierarchies change what "has the skill" means.** A strict gap says the profile lacks *query languages*. With
 ESCO's hierarchy and a transitive `broaderSkill`, SPARQL covers it. The report shows "held", "via narrower" and
@@ -669,7 +714,8 @@ Names are shared across sources: "Python" is a hand-written skill, an ESCO skill
 listing says which is which.
 
 **Repair needs to be told to change something.** The first repair prompt often got the same broken query back.
-Asking it to find the cause and write a *different* query made repair useful (dev: 10/16 → 12/16).
+Asking it to find the cause and write a *different* query made repair useful (dev: 10/16 → 12/16 at the time;
+after the Phase 11 schema change, entity lookup alone reached 12/16 and repair added nothing).
 
 **The reasoner and the model disagree.** Transitive links like `broaderSkill` are already materialized, so a
 plain triple pattern returns every ancestor. The model still writes `broaderSkill*` from habit, which adds the
@@ -683,3 +729,39 @@ no ratings. Questions about *how many*, *which don't*, or *rated above* need the
 found one prompt example almost repeats a test question (same occupation and rating, another skill), so the README
 gives the score with and without it. Examples should be written after the questions and checked against them. 16 dev questions are noisy: hierarchy
 went from 2/2 to 0/2 between two prompt versions, which is why I stopped tuning instead of chasing dev.
+
+### Phase 11 — Engineering the ontology
+
+**Requirements as tests.** Two questions had no answer before this phase: "How well does Pat know statistics?" and
+"Which source says that?". Those, and ten about what the ontology already covered, are now competency questions,
+each with a SPARQL query and an expected result on a small fixture, so the ontology has acceptance tests. CQ12 ("which occupations need a skill I only hold at Novice?") uses proficiency, the hierarchy and
+occupations together, which is the kind of question the extra structure is for.
+
+**N-ary relations again.** A property can't carry a level: `Pat hasSkill Statistics` has nowhere to put
+"Advanced". The usual fix is the one O\*NET ratings already use: make the relationship a node. The cost is that
+every query about skills gets longer, and old queries break. An OWL property chain fixes the second problem:
+`hasSkillAssertion ∘ assertedSkill ⊑ hasSkill`, so every assertion still produces a plain `hasSkill` link. The
+NL→SPARQL gold queries and the gap analysis kept working without a change.
+
+**A closed scale.** The four levels are an `owl:oneOf` enumeration plus `owl:AllDifferent`, so "Guru" is not a
+level, and no two levels are the same thing. OWL alone wouldn't reject `sg:proficiency sg:Guru`, though: under the
+open world it would just infer that Guru is one of the four. SHACL's `sh:in` is what rejects it. Same lesson as
+Phase 4: OWL infers, SHACL checks.
+
+**Provenance at the right grain.** Named graphs per source would be the most precise, but the extracted mentions
+already use named graphs to stay *out* of default queries, and a union default graph would undo that. Each
+resource comes from exactly one source here (ESCO URIs only from ESCO, ratings only from O\*NET), so a
+`dcterms:source` per resource answers "who says so?" for every fact except the crosswalk links. Those are described
+as a VoID linkset, whose link predicates say which triples it contributes.
+
+**Don't edit other people's vocabularies.** My first version gave `dcterms:source` a range of `dcat:Dataset`. That
+quietly changes what `dcterms:source` means for anyone who loads this ontology (Hogan calls it ontology hijacking).
+Now external terms are only declared, never given axioms, and a test fails if one is.
+
+**A namespace that resolves.** `example.org` IRIs can't be looked up. The terms now live under
+`https://rithika-sr.github.io/skillgraph/ontology#`, which GitHub Pages serves from `docs/`: the generated reference
+page has an anchor per term, and the Turtle sits next to it, with a frozen copy at the version IRI. Pages can't do
+content negotiation, so a client asking for Turtle at a term IRI still gets HTML; the page links to the files.
+
+**Lint finds what review misses.** The "every term has a comment" test failed on its first run: three Phase 9
+properties had labels and no comments.
