@@ -1,0 +1,30 @@
+# A SYNTHETIC sample profile for demos and tests. Not a real person.
+#
+# An analyst with most of ESCO's "data analyst" essentials, used to ask
+# "what is missing for data scientist?". Skills are ESCO URIs; software
+# uses the identifiers skillgraph.to_rdf gives O*NET software examples.
+
+@prefix sg:   <http://example.org/skillgraph#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/skillgraph/real/person/sample-analyst> a sg:Person ;
+    rdfs:label "Sample analyst (synthetic)" ;
+    sg:hasSkill <http://data.europa.eu/esco/skill/382c11ed-20d5-4ae7-b60e-15fec527fa6c> ;   # apply statistical analysis techniques
+    sg:hasSkill <http://data.europa.eu/esco/skill/143769cb-b61e-47d8-a61e-eedfbec1016c> ;   # business intelligence
+    sg:hasSkill <http://data.europa.eu/esco/skill/79e29b8b-47d1-470d-b7b1-32506bfe7d9a> ;   # collect ICT data
+    sg:hasSkill <http://data.europa.eu/esco/skill/25f0ea33-b4a2-4f31-b7b4-7d20e827b180> ;   # data mining
+    sg:hasSkill <http://data.europa.eu/esco/skill/fecf8a0d-62c4-4e71-9b03-0f4fc2ad7bf5> ;   # data models
+    sg:hasSkill <http://data.europa.eu/esco/skill/cc7370dd-69fa-4c67-a96f-d4d135d38700> ;   # data quality assessment
+    sg:hasSkill <http://data.europa.eu/esco/skill/1e77e42a-181f-4b48-8e74-201ce50ffc29> ;   # interpret current data
+    sg:hasSkill <http://data.europa.eu/esco/skill/9ff9db9d-d14b-426e-83f3-e7449af6c79f> ;   # manage data
+    sg:hasSkill <http://data.europa.eu/esco/skill/07889c08-7220-47c8-96f7-6068fbea00dc> ;   # normalise data
+    sg:hasSkill <http://data.europa.eu/esco/skill/50b100ea-74fd-4706-99db-3e4ca55e51b8> ;   # perform data cleansing
+    sg:hasSkill <http://data.europa.eu/esco/skill/7ee4c2ea-b349-4bd2-81a3-ec31475d4833> ;   # statistics
+    sg:hasSkill <http://data.europa.eu/esco/skill/348b74cd-49ce-4844-8bdf-ec188b497213> ;   # visual presentation techniques
+    sg:hasSkill <http://data.europa.eu/esco/skill/5da8018b-ae85-4cde-ad93-0394369018f3> ;   # SPARQL
+    sg:hasSkill <http://data.europa.eu/esco/skill/ccd0a1d9-afda-43d9-b901-96344886e14d> ;   # Python (computer programming)
+    sg:hasSkill <http://example.org/skillgraph/real/software/python> ;   # Python (software)
+    sg:hasSkill <http://example.org/skillgraph/real/software/microsoft-excel> ;   # Microsoft Excel (software)
+    sg:hasSkill <http://example.org/skillgraph/real/software/tableau> ;   # Tableau (software)
+    sg:hasSkill <http://example.org/skillgraph/real/software/structured-query-language-sql> ;   # Structured query language SQL (software)
+    sg:hasSkill <http://example.org/skillgraph/real/software/git> .   # Git (software)
