@@ -3,7 +3,7 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 *.html
-!docs/*.html
+!docs/**/*.html
 data/raw/
 data/build/
 *.egg-info/
