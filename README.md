@@ -110,6 +110,43 @@ ESCO occupations with the largest share of essential skills asked for in the ads
    60%  12/20  web developer ...
 ```
 
+## Questions in plain English: NL→SPARQL, measured
+
+Ask *"Which courses teach a skill that Ada has?"* and get an answer from the graph,
+with the query that produced it. [`nl2sparql.py`](src/skillgraph/nl2sparql.py) has the local LLM write SPARQL:
+
+1. **Schema.** A summary of the classes and properties is generated from the ontology files, so it can't drift
+   from the data.
+2. **Entity lookup.** The LLM lists the names in the question, and each is matched to IRIs by exact label, then
+   by embedding. The generator sees *"data scientist | ESCO occupation | &lt;…&gt;"* instead of guessing an IRI.
+3. **Safe execution.** Queries run in a separate process with a 15-second timeout, read-only.
+4. **One repair.** If the query fails to parse or returns nothing, the error goes back to the LLM once.
+
+The baseline is **plain RAG**: the same LLM answers from the 8 most similar of 11,179 short text documents, one per
+entity, written from the same graph ([`rag_baseline.py`](src/skillgraph/rag_baseline.py)).
+
+**48 hand-written questions** with gold SPARQL ([`questions.yaml`](data/questions/questions.yaml)), 6 each of
+lookups, joins, counts, negation, hierarchy, ESCO↔O\*NET crosswalk, O\*NET ratings and software. 16 are for
+development and 32 are held out. A question counts as correct when the returned answers are exactly the gold set
+(execution accuracy). F1 gives partial credit.
+
+| System (32 held-out questions) | Exact | F1 |
+|---|---|---|
+| Plain RAG over entity documents | 9/32 (0.28) | 0.40 |
+| **NL→SPARQL: schema + entity lookup + repair** | **18/32 (0.56)** | **0.68** |
+
+On the dev questions, each step helped: schema only 8/16, + entity lookup 10/16, + repair 12/16 (RAG: 7/16).
+Prompts were changed using dev failures only, and the test split was run once
+([`evaluate_qa.py`](src/skillgraph/evaluate_qa.py)). One caveat: a prompt example (*Statisticians' level of
+Writing*) is close to test question R3 (*Statisticians' level of Mathematics*), which SPARQL got right; without
+R3 it is 17/31.
+
+**Where each one fails.** RAG got all 4 lookups right but none of the counts, ratings or joins: it can't count what
+it can't see in 8 documents. SPARQL got every count right, but 0 of 4 hierarchy questions. The model writes
+`sg:broaderSkill*` even though the reasoner has already closed those links and the prompt says not to, and `*`
+also returns the starting skill. Most remaining errors are wrong graph shapes (a property on the wrong node) rather
+than syntax errors.
+
 ## What this project shows
 
 | Topic | Where | In one line |
@@ -178,6 +215,9 @@ ollama pull qwen2.5:7b
 make extract-eval   # validation split: all embedding variants, extract, rerank (about 8 minutes)
 make extract-test   # the chosen setup on the test split (about 40 minutes)
 make mentions       # write the extracted skills into a named graph and join them with ESCO
+make qa-dev         # NL->SPARQL and plain RAG on the 16 dev questions (about 6 minutes)
+make qa-test        # the held-out 32 (about 12 minutes)
+make ask Q="Which courses teach a skill that Ada has?"
 ```
 
 LLM answers are cached in `data/build/llm_cache/`, so reruns are instant and give the same numbers.
@@ -198,7 +238,9 @@ queries/     SPARQL queries (.rq), each with a comment explaining it; also the E
 notebooks/   One notebook per phase, with outputs saved
 src/         export.py (data for the Explorer), check_explorer.py (browser tests + media),
              visualize.py and screenshot.py (the classic pyvis view)
-src/skillgraph/  real data: download, to_rdf, pipeline (gates), reason (SPARQL rules), gaps, benchmark
+src/skillgraph/  real data: download, to_rdf, pipeline (gates), reason (SPARQL rules), gaps, benchmark;
+             extraction and its evaluation; nl2sparql, rag_baseline, evaluate_qa
+data/questions/  48 questions with gold SPARQL for the NL->SPARQL evaluation
 tests/       pytest, on synthetic fixtures (no network)
 docs/        GitHub Pages: the Explorer (index.html), its data (data/), the classic view, screenshots
 ```
@@ -214,7 +256,8 @@ docs/        GitHub Pages: the Explorer (index.html), its data (data/), the clas
 - [x] **Phase 7** — The SkillGraph Explorer: a richer dataset with ESCO links, a checked export step, and a single-page app with gap analysis and in-browser SPARQL
 - [x] **Phase 8** — Real data: ESCO + O\*NET + their crosswalk in Oxigraph, SPARQL-rule reasoning verified against owlrl, SHACL gates, tests and CI
 - [x] **Phase 9** — LLM skill extraction linked to ESCO, scored on the TECH benchmark, written back with provenance
-- [ ] **Next** — questions in plain English, answered by generating SPARQL, with execution accuracy measured
+- [x] **Phase 10** — Questions in plain English: NL→SPARQL with entity lookup and repair, scored by execution accuracy against plain RAG
+- [ ] **Next** — ontology engineering: proficiency levels, provenance for every source, competency-question tests
 
 ## What I learned
 
@@ -610,3 +653,33 @@ ESCO and O\*NET stay in the default graph, so every query chooses whether to see
 and process control programmer* on top, because ESCO lists 35 programming languages as its essential skills one by
 one, while *software developer* just says "computer programming". Counting a mention through `broaderSkill` (Java
 → computer programming) and ranking by share fixed it: test analysts, UI and web developers, database designers.
+
+### Phase 10 — Asking the graph in plain English
+
+[`nl2sparql.py`](src/skillgraph/nl2sparql.py) turns a question into SPARQL, and
+[`evaluate_qa.py`](src/skillgraph/evaluate_qa.py) checks the answers against 48 hand-written gold queries.
+
+**Score the answers, not the query.** Two different queries can both be right, so a question counts as correct
+when its results match the gold results (execution accuracy). If the generated query returns several columns, the
+column closest to the gold answers is scored, with IRIs replaced by their labels.
+
+**IRIs are where it breaks.** With only the schema, the model invents IRIs like `sg:Kafka` or matches labels with
+the wrong case. Looking the names up first and listing the candidates (label, kind, IRI) fixed most of that.
+Names are shared across sources: "Python" is a hand-written skill, an ESCO skill and O\*NET software, so the
+listing says which is which.
+
+**Repair needs to be told to change something.** The first repair prompt often got the same broken query back.
+Asking it to find the cause and write a *different* query made repair useful (dev: 10/16 → 12/16).
+
+**The reasoner and the model disagree.** Transitive links like `broaderSkill` are already materialized, so a
+plain triple pattern returns every ancestor. The model still writes `broaderSkill*` from habit, which adds the
+skill itself. A rule in the prompt didn't stop it: hierarchy was 0 of 4 on test. The fix would belong in the
+system (rewrite `*` paths on closed properties) rather than in more prompt text.
+
+**RAG is fine at lookups, bad at structure.** Plain RAG answered every "what is X's …" question, but no counts and
+no ratings. Questions about *how many*, *which don't*, or *rated above* need the whole graph, not 8 documents.
+
+**Keep the test set clean, and check that you did.** The test split ran once at the end. Checking afterwards, I
+found one prompt example almost repeats a test question (same occupation and rating, another skill), so the README
+gives the score with and without it. Examples should be written after the questions and checked against them. 16 dev questions are noisy: hierarchy
+went from 2/2 to 0/2 between two prompt versions, which is why I stopped tuning instead of chasing dev.

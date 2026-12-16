@@ -8,3 +8,4 @@ owlrl>=7.0
 pyoxigraph>=0.4  # triple store for the real-data graph (src/skillgraph)
 sentence-transformers>=3.0  # skill extraction: embedding retrieval over ESCO (src/skillgraph/skill_index.py)
 numpy>=1.24
+pyyaml>=6.0  # the NL-to-SPARQL question set (data/questions/questions.yaml)

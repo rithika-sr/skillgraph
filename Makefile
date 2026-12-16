@@ -1,6 +1,6 @@
 PY ?= python
 
-.PHONY: setup data build gap benchmark extract-eval extract-test mentions test lint
+.PHONY: setup data build gap benchmark extract-eval extract-test mentions qa-dev qa-test ask test lint
 
 setup:            ## install everything, including Jupyter and the notebook extras
 	$(PY) -m pip install -r requirements.txt -r requirements-ci.txt
@@ -25,6 +25,15 @@ extract-test:     ## the setup chosen on validation, on the TECH test split
 
 mentions:         ## write extracted skills into a named graph and join them with ESCO
 	cd src && $(PY) -m skillgraph.mentions --demand
+
+qa-dev:           ## NL->SPARQL and plain RAG on the 16 dev questions (needs Ollama with qwen2.5:7b)
+	cd src && $(PY) -m skillgraph.evaluate_qa --split dev
+
+qa-test:          ## the same on the 32 held-out test questions
+	cd src && $(PY) -m skillgraph.evaluate_qa --split test --final
+
+ask:              ## ask one question, e.g. make ask Q="Which skills does a data scientist need?"
+	cd src && $(PY) -m skillgraph.nl2sparql "$(Q)"
 
 test:
 	$(PY) -m pytest -q

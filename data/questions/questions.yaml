@@ -1,0 +1,322 @@
+# Questions for NL-to-SPARQL evaluation, written by the project author.
+#
+# Each gold query returns one column, ?answer: the thing the question asks for.
+# split: dev questions may be used to write prompts and examples; test questions
+# are only run once, at the end. Prefixes sg, sgr, rdfs, skos, xsd, prov are predefined.
+# Answers were checked against the graph built on 2026-12-16 (ESCO API slice,
+# O*NET 31.1); answers that are a ranking's top item were checked for ties.
+
+- id: L1
+  split: dev
+  kind: lookup
+  question: What is the ESCO code of the occupation data scientist?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "data scientist" ; sg:code ?answer }
+- id: L2
+  split: dev
+  kind: lookup
+  question: Which ISCO group does the ESCO occupation knowledge engineer belong to?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "knowledge engineer" ; sg:iscoGroup ?g . ?g rdfs:label ?answer }
+- id: L3
+  split: test
+  kind: lookup
+  question: What is the O*NET-SOC code of Data Scientists?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:OnetOccupation ; rdfs:label "Data Scientists" ; sg:code ?answer }
+- id: L4
+  split: test
+  kind: lookup
+  question: What role does Chloe hold?
+  sparql: |
+    SELECT ?answer WHERE { ?p rdfs:label "Chloe" ; sg:hasRole ?r . ?r rdfs:label ?answer }
+- id: L5
+  split: test
+  kind: lookup
+  question: Which skills does Ben have?
+  sparql: |
+    SELECT ?answer WHERE { ?p rdfs:label "Ben" ; sg:hasSkill ?s . ?s rdfs:label ?answer }
+- id: L6
+  split: test
+  kind: lookup
+  question: What are the alternative labels of the ESCO occupation data scientist?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "data scientist" ; skos:altLabel ?answer }
+
+- id: J1
+  split: dev
+  kind: join
+  question: Which essential skills does the ESCO occupation data analyst require?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "data analyst" ; sg:requiresSkill ?s . ?s rdfs:label ?answer }
+- id: J2
+  split: dev
+  kind: join
+  question: Which courses teach a skill that Ada has?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?p rdfs:label "Ada" ; sg:hasSkill ?s . ?c a sg:Course ; sg:teaches ?s ; rdfs:label ?answer }
+- id: J3
+  split: test
+  kind: join
+  question: Which ESCO occupations list SPARQL as an optional skill?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label ?answer ; sg:optionalSkill ?s . ?s rdfs:label "SPARQL" }
+- id: J4
+  split: test
+  kind: join
+  question: Which skills are required by the role that Ben holds?
+  sparql: |
+    SELECT ?answer WHERE { ?p rdfs:label "Ben" ; sg:hasRole ?r . ?r sg:requiresSkill ?s . ?s rdfs:label ?answer }
+- id: J5
+  split: test
+  kind: join
+  question: Which courses teach a skill that Ben has?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?p rdfs:label "Ben" ; sg:hasSkill ?s . ?c a sg:Course ; sg:teaches ?s ; rdfs:label ?answer }
+- id: J6
+  split: test
+  kind: join
+  question: Which ESCO occupations have statistics as an essential skill?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label ?answer ; sg:requiresSkill ?s . ?s rdfs:label "statistics" }
+
+- id: A1
+  split: dev
+  kind: aggregate
+  question: How many essential skills does the ESCO occupation software developer have?
+  sparql: |
+    SELECT (COUNT(DISTINCT ?s) AS ?answer) WHERE { ?o a sg:EscoOccupation ; rdfs:label "software developer" ; sg:requiresSkill ?s }
+- id: A2
+  split: dev
+  kind: aggregate
+  question: How many O*NET occupations are in the graph?
+  sparql: |
+    SELECT (COUNT(DISTINCT ?o) AS ?answer) WHERE { ?o a sg:OnetOccupation }
+- id: A3
+  split: test
+  kind: aggregate
+  question: How many courses are there?
+  sparql: |
+    SELECT (COUNT(DISTINCT ?c) AS ?answer) WHERE { ?c a sg:Course }
+- id: A4
+  split: test
+  kind: aggregate
+  question: Which ESCO occupation has the most essential skills?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label ?answer ; sg:requiresSkill ?s }
+    GROUP BY ?o ?answer ORDER BY DESC(COUNT(DISTINCT ?s)) LIMIT 1
+- id: A5
+  split: test
+  kind: aggregate
+  question: How many ESCO occupations are in the ISCO group Software developers?
+  sparql: |
+    SELECT (COUNT(DISTINCT ?o) AS ?answer) WHERE { ?o a sg:EscoOccupation ; sg:iscoGroup ?g . ?g rdfs:label "Software developers" }
+- id: A6
+  split: test
+  kind: aggregate
+  question: How many in-demand software products does O*NET list for Data Scientists?
+  sparql: |
+    SELECT (COUNT(DISTINCT ?sw) AS ?answer) WHERE { ?o a sg:OnetOccupation ; rdfs:label "Data Scientists" ; sg:inDemandSoftware ?sw }
+
+- id: N1
+  split: dev
+  kind: negation
+  question: Which essential skills of the ESCO occupation data scientist does the sample analyst not have?
+  sparql: |
+    SELECT ?answer WHERE {
+      ?o a sg:EscoOccupation ; rdfs:label "data scientist" ; sg:requiresSkill ?s . ?s rdfs:label ?answer .
+      ?p a sg:Person ; rdfs:label "Sample analyst (synthetic)" .
+      FILTER NOT EXISTS { ?p sg:hasSkill ?s } }
+- id: N2
+  split: dev
+  kind: negation
+  question: Which ESCO occupations have no O*NET match in the crosswalk?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label ?answer .
+      FILTER NOT EXISTS { ?o skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch ?m } }
+- id: N3
+  split: test
+  kind: negation
+  question: Which in-demand software for the O*NET occupation Data Scientists does the sample analyst not have?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:OnetOccupation ; rdfs:label "Data Scientists" ; sg:inDemandSoftware ?sw . ?sw rdfs:label ?answer .
+      ?p rdfs:label "Sample analyst (synthetic)" . FILTER NOT EXISTS { ?p sg:hasSkill ?sw } }
+- id: N4
+  split: test
+  kind: negation
+  question: Which people do not hold any role?
+  sparql: |
+    SELECT ?answer WHERE { ?p a sg:Person ; rdfs:label ?answer . FILTER NOT EXISTS { ?p sg:hasRole ?r } }
+- id: N5
+  split: test
+  kind: negation
+  question: Which skills required by Ben's role does Ben not have?
+  sparql: |
+    SELECT ?answer WHERE { ?p rdfs:label "Ben" ; sg:hasRole ?r . ?r sg:requiresSkill ?s . ?s rdfs:label ?answer .
+      FILTER NOT EXISTS { ?p sg:hasSkill ?s } }
+- id: N6
+  split: test
+  kind: negation
+  question: Which courses teach only skills that no role requires?
+  sparql: |
+    SELECT ?answer WHERE { ?c a sg:Course ; rdfs:label ?answer .
+      FILTER NOT EXISTS { ?c sg:teaches ?s . ?r sg:requiresSkill ?s } }
+
+- id: H1
+  split: dev
+  kind: hierarchy
+  question: What are all the broader skills of SPARQL in ESCO, directly or indirectly?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?s a sg:Knowledge ; rdfs:label "SPARQL" ; sg:broaderSkill ?b . ?b rdfs:label ?answer }
+- id: H2
+  split: dev
+  kind: hierarchy
+  question: Which skills in the hand-written data are prerequisites of OWL, directly or indirectly?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?s rdfs:label "OWL" . ?p sg:prerequisiteOf ?s ; rdfs:label ?answer }
+- id: H3
+  split: test
+  kind: hierarchy
+  question: Which skills in the hand-written data are prerequisites of SPARQL, directly or indirectly?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?s a sg:SemanticWebSkill ; rdfs:label "SPARQL" . ?p sg:prerequisiteOf ?s ; rdfs:label ?answer }
+- id: H4
+  split: test
+  kind: hierarchy
+  question: Which ISCO groups are above the ISCO group of the ESCO occupation data scientist?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "data scientist" ; sg:iscoGroup ?g . ?g sg:broaderGroup ?up . ?up rdfs:label ?answer }
+- id: H5
+  split: test
+  kind: hierarchy
+  question: Which ESCO skills are directly or indirectly narrower than query languages?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?q rdfs:label "query languages" . ?s sg:broaderSkill ?q ; rdfs:label ?answer }
+- id: H6
+  split: test
+  kind: hierarchy
+  question: Which essential skills of the ESCO occupation data scientist does the sample analyst cover only through a more specific skill?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE {
+      ?o a sg:EscoOccupation ; rdfs:label "data scientist" ; sg:requiresSkill ?s . ?s rdfs:label ?answer .
+      ?p rdfs:label "Sample analyst (synthetic)" ; sg:hasSkill ?n . ?n sg:broaderSkill ?s .
+      FILTER NOT EXISTS { ?p sg:hasSkill ?s } }
+
+- id: C1
+  split: dev
+  kind: cross-source
+  question: Which O*NET occupation is an exact match for the ESCO occupation data scientist?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "data scientist" ; skos:exactMatch ?m . ?m rdfs:label ?answer }
+- id: C2
+  split: dev
+  kind: cross-source
+  question: Which O*NET occupations are close matches for the ESCO occupation data scientist?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "data scientist" ; skos:closeMatch ?m . ?m rdfs:label ?answer }
+- id: C3
+  split: test
+  kind: cross-source
+  question: Which software is in demand for the O*NET occupation that exactly matches the ESCO occupation web developer?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "web developer" ; skos:exactMatch ?m . ?m sg:inDemandSoftware ?sw . ?sw rdfs:label ?answer }
+- id: C4
+  split: test
+  kind: cross-source
+  question: Which O*NET occupations are broader matches for the ESCO occupation software developer?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "software developer" ; skos:broadMatch ?m . ?m rdfs:label ?answer }
+- id: C5
+  split: test
+  kind: cross-source
+  question: Which ESCO occupations are matched to the O*NET occupation Statisticians, with any type of match?
+  sparql: |
+    SELECT DISTINCT ?answer WHERE { ?m a sg:OnetOccupation ; rdfs:label "Statisticians" .
+      ?o a sg:EscoOccupation ; rdfs:label ?answer ; skos:exactMatch|skos:closeMatch|skos:broadMatch|skos:narrowMatch ?m }
+- id: C6
+  split: test
+  kind: cross-source
+  question: What is the O*NET-SOC code of the occupation that exactly matches the ESCO occupation database administrator?
+  sparql: |
+    SELECT ?answer WHERE { ?o a sg:EscoOccupation ; rdfs:label "database administrator" ; skos:exactMatch ?m . ?m sg:code ?answer }
+
+- id: R1
+  split: dev
+  kind: ratings
+  question: What importance does O*NET give Programming for Data Scientists?
+  sparql: |
+    SELECT ?answer WHERE { ?r sg:ratedFor ?o ; sg:ratedSkill ?s ; sg:importance ?answer .
+      ?o rdfs:label "Data Scientists" . ?s rdfs:label "Programming" }
+- id: R2
+  split: dev
+  kind: ratings
+  question: Which skill has the highest importance for the O*NET occupation Software Developers?
+  sparql: |
+    SELECT ?answer WHERE { ?r sg:ratedFor ?o ; sg:ratedSkill ?s ; sg:importance ?imp .
+      ?o rdfs:label "Software Developers" . ?s rdfs:label ?answer } ORDER BY DESC(?imp) LIMIT 1
+- id: R3
+  split: test
+  kind: ratings
+  question: What level of Mathematics does O*NET say Statisticians need?
+  sparql: |
+    SELECT ?answer WHERE { ?r sg:ratedFor ?o ; sg:ratedSkill ?s ; sg:level ?answer .
+      ?o rdfs:label "Statisticians" . ?s rdfs:label "Mathematics" }
+- id: R4
+  split: test
+  kind: ratings
+  question: Which O*NET occupations rate Programming at an importance of 4.5 or more?
+  sparql: |
+    SELECT ?answer WHERE { ?r sg:ratedFor ?o ; sg:ratedSkill ?s ; sg:importance ?imp .
+      ?s rdfs:label "Programming" . ?o rdfs:label ?answer . FILTER(?imp >= 4.5) }
+- id: R5
+  split: test
+  kind: ratings
+  question: Which skills have an importance of at least 4 for the O*NET occupation Data Scientists?
+  sparql: |
+    SELECT ?answer WHERE { ?r sg:ratedFor ?o ; sg:ratedSkill ?s ; sg:importance ?imp .
+      ?o rdfs:label "Data Scientists" . ?s rdfs:label ?answer . FILTER(?imp >= 4) }
+- id: R6
+  split: test
+  kind: ratings
+  question: How many O*NET occupations rate Critical Thinking at an importance of 4 or more?
+  sparql: |
+    SELECT (COUNT(DISTINCT ?o) AS ?answer) WHERE { ?r sg:ratedFor ?o ; sg:ratedSkill ?s ; sg:importance ?imp .
+      ?s rdfs:label "Critical Thinking" . FILTER(?imp >= 4) }
+
+- id: S1
+  split: dev
+  kind: software
+  question: Is Python a hot technology according to O*NET?
+  sparql: |
+    SELECT ?answer WHERE { ?sw a sg:Software ; rdfs:label "Python" ; sg:hotTechnology ?answer }
+- id: S2
+  split: dev
+  kind: software
+  question: Which software category does Apache Kafka belong to?
+  sparql: |
+    SELECT ?answer WHERE { ?sw a sg:Software ; rdfs:label "Apache Kafka" ; sg:inGroup ?g . ?g rdfs:label ?answer }
+- id: S3
+  split: test
+  kind: software
+  question: Which O*NET occupations list PyTorch as in-demand software?
+  sparql: |
+    SELECT ?answer WHERE { ?o sg:inDemandSoftware ?sw ; rdfs:label ?answer . ?sw rdfs:label "PyTorch" }
+- id: S4
+  split: test
+  kind: software
+  question: How many O*NET occupations use Tableau?
+  sparql: |
+    SELECT (COUNT(DISTINCT ?o) AS ?answer) WHERE { ?o a sg:OnetOccupation ; sg:usesSoftware ?sw . ?sw rdfs:label "Tableau" }
+- id: S5
+  split: test
+  kind: software
+  question: Which software is in demand for both Data Scientists and Software Developers in O*NET?
+  sparql: |
+    SELECT ?answer WHERE { ?a rdfs:label "Data Scientists" ; sg:inDemandSoftware ?sw . ?b rdfs:label "Software Developers" ; sg:inDemandSoftware ?sw .
+      ?sw rdfs:label ?answer }
+- id: S6
+  split: test
+  kind: software
+  question: Is Snowflake a hot technology according to O*NET?
+  sparql: |
+    SELECT ?answer WHERE { ?sw a sg:Software ; rdfs:label "Snowflake" ; sg:hotTechnology ?answer }
