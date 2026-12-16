@@ -1,0 +1,106 @@
+# Competency questions: what the ontology must be able to answer.
+#
+# Each one is a requirement written as a question, with the SPARQL that
+# answers it. tests/test_competency_questions.py runs every query on the small
+# synthetic fixture (tests/fixtures/mini_real.ttl) after reasoning and checks
+# the answer below, so a change to the ontology that breaks one fails CI.
+# Answers are local names of the fixture's ex: resources, or literal values.
+#
+# `needs` says which part of the model the question exercises.
+
+- id: CQ1
+  question: Which essential skills of an occupation does a person lack?
+  needs: [requiresSkill, hasSkill, broaderSkill (transitive)]
+  sparql: |
+    SELECT ?answer WHERE {
+      ex:analyst sg:requiresSkill ?answer .
+      FILTER NOT EXISTS { ex:pat sg:hasSkill ?answer }
+      FILTER NOT EXISTS { ex:pat sg:hasSkill/sg:broaderSkill ?answer } }
+  expect: [reporting]
+
+- id: CQ2
+  question: At what proficiency level does a person hold a skill?
+  needs: [SkillAssertion, proficiency]
+  sparql: |
+    SELECT ?answer WHERE {
+      ex:pat sg:hasSkillAssertion ?a . ?a sg:assertedSkill ex:statistics ; sg:proficiency ?answer }
+  expect: [Advanced]
+
+- id: CQ3
+  question: Which of a person's skills are held below Intermediate level?
+  needs: [SkillAssertion, ProficiencyLevel ordinal]
+  sparql: |
+    SELECT ?answer WHERE {
+      ex:pat sg:hasSkillAssertion ?a . ?a sg:assertedSkill ?answer ; sg:proficiency/sg:ordinal ?n .
+      sg:Intermediate sg:ordinal ?min . FILTER(?n < ?min) }
+  expect: [sparqlDialect]
+
+- id: CQ4
+  question: Which skills does a person have, however it was recorded?
+  needs: [hasSkill, property chain hasSkillAssertion o assertedSkill]
+  sparql: |
+    SELECT ?answer WHERE { ex:pat sg:hasSkill ?answer }
+  expect: [statistics, sparqlDialect, toolA]
+
+- id: CQ5
+  question: Which proficiency levels are there, from lowest to highest?
+  needs: [ProficiencyLevel, ordinal]
+  sparql: |
+    SELECT ?answer WHERE { ?answer a sg:ProficiencyLevel ; sg:ordinal ?n } ORDER BY ?n
+  expect: [Novice, Intermediate, Advanced, Expert]
+  ordered: true
+
+- id: CQ6
+  question: Which dataset says that an occupation requires a skill?
+  needs: [dcterms:source, dcat:Dataset]
+  sparql: |
+    SELECT ?answer WHERE { ex:analyst sg:requiresSkill ex:statistics ; dcterms:source ?answer .
+                           ?answer a dcat:Dataset }
+  expect: [escoTest]
+
+- id: CQ7
+  question: Which version of the source is a skill rating from?
+  needs: [SkillRating, dcterms:source, dcat:version]
+  sparql: |
+    SELECT ?answer WHERE { ex:rating1 dcterms:source ?d . ?d dcat:version ?answer }
+  expect: ["1"]
+
+- id: CQ8
+  question: Which O*NET occupations correspond to an ESCO occupation, according to the crosswalk?
+  needs: [void:Linkset, linkPredicate, subjectsTarget, objectsTarget]
+  sparql: |
+    SELECT ?answer WHERE {
+      ?crosswalk a void:Linkset ; void:linkPredicate ?match ;
+                 void:subjectsTarget ?from ; void:objectsTarget ?to .
+      ex:analyst dcterms:source ?from ; ?match ?answer . ?answer dcterms:source ?to }
+  expect: [onetAnalyst, onetOther]
+
+- id: CQ9
+  question: Which skills fall under a broader skill, at any depth?
+  needs: [broaderSkill (transitive)]
+  sparql: |
+    SELECT ?answer WHERE { ?answer sg:broaderSkill ex:queryLanguages }
+  expect: [sparql, sparqlDialect]
+
+- id: CQ10
+  question: How important is a skill for an O*NET occupation?
+  needs: [SkillRating (n-ary), importance]
+  sparql: |
+    SELECT ?answer WHERE { ?r sg:ratedFor ex:onetAnalyst ; sg:ratedSkill ex:math ; sg:importance ?answer }
+  expect: [4.5]
+
+- id: CQ11
+  question: Which software is in demand for an occupation, and is everything in demand also used?
+  needs: [inDemandSoftware subPropertyOf usesSoftware]
+  sparql: |
+    SELECT ?answer WHERE { ex:onetAnalyst sg:inDemandSoftware ?answer . ex:onetAnalyst sg:usesSoftware ?answer }
+  expect: [toolA]
+
+- id: CQ12
+  question: Which occupations need a skill that a person holds only at Novice level?
+  needs: [SkillAssertion, proficiency, requiresSkill, broaderSkill]
+  sparql: |
+    SELECT DISTINCT ?answer WHERE {
+      ex:pat sg:hasSkillAssertion ?a . ?a sg:proficiency sg:Novice ; sg:assertedSkill ?s .
+      { ?answer sg:requiresSkill ?s } UNION { ?s sg:broaderSkill ?broader . ?answer sg:requiresSkill ?broader } }
+  expect: [analyst, engineer]
