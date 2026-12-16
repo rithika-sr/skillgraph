@@ -6,6 +6,9 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix void: <http://rdfs.org/ns/void#> .
 
 ex:group a sg:IscoGroup ; rdfs:label "Test group" ; sg:code "9999" .
 
@@ -38,5 +41,33 @@ ex:toolGroup a sg:SkillGroup ; rdfs:label "Test software" .
 ex:toolA a sg:Software ; rdfs:label "Tool A" ; sg:hotTechnology true ; sg:inGroup ex:toolGroup .
 ex:toolB a sg:Software ; rdfs:label "Tool B" ; sg:hotTechnology false ; sg:inGroup ex:toolGroup .
 
+# Pat holds two skills through assertions with a proficiency level (the
+# reasoner derives sg:hasSkill from them) and one written directly.
 ex:pat a sg:Person ; rdfs:label "Pat (synthetic)" ;
-    sg:hasSkill ex:statistics , ex:sparqlDialect , ex:toolA .
+    sg:hasSkillAssertion ex:patStatistics , ex:patSparql ;
+    sg:hasSkill ex:toolA .
+ex:patStatistics a sg:SkillAssertion ; sg:assertedSkill ex:statistics ; sg:proficiency sg:Advanced ;
+    sg:evidence "used in projects" ; dcterms:source ex:profiles .
+ex:patSparql a sg:SkillAssertion ; sg:assertedSkill ex:sparqlDialect ; sg:proficiency sg:Novice ;
+    dcterms:source ex:profiles .
+
+# Where each resource comes from.
+ex:escoTest a dcat:Dataset ; dcterms:title "Test ESCO" ; dcterms:publisher "Tests" ; dcat:version "1" ;
+    dcat:landingPage <http://example.org/test/esco> .
+ex:onetTest a dcat:Dataset ; dcterms:title "Test O*NET" ; dcterms:publisher "Tests" ; dcat:version "1" ;
+    dcat:landingPage <http://example.org/test/onet> .
+ex:profiles a dcat:Dataset ; dcterms:title "Test profiles" ; dcterms:publisher "Tests" ; dcat:version "1" ;
+    dcat:landingPage <http://example.org/test/profiles> .
+ex:crosswalkTest a dcat:Dataset , void:Linkset ; dcterms:title "Test crosswalk" ; dcterms:publisher "Tests" ;
+    dcat:version "1" ; dcat:landingPage <http://example.org/test/crosswalk> ;
+    void:subjectsTarget ex:escoTest ; void:objectsTarget ex:onetTest ;
+    void:linkPredicate skos:exactMatch , skos:closeMatch ; void:triples 2 .
+
+ex:group dcterms:source ex:escoTest . ex:analyst dcterms:source ex:escoTest .
+ex:engineer dcterms:source ex:escoTest . ex:queryLanguages dcterms:source ex:escoTest .
+ex:sparql dcterms:source ex:escoTest . ex:sparqlDialect dcterms:source ex:escoTest .
+ex:statistics dcterms:source ex:escoTest . ex:reporting dcterms:source ex:escoTest .
+ex:dashboards dcterms:source ex:escoTest . ex:programming dcterms:source ex:escoTest .
+ex:onetAnalyst dcterms:source ex:onetTest . ex:onetOther dcterms:source ex:onetTest .
+ex:math dcterms:source ex:onetTest . ex:rating1 dcterms:source ex:onetTest .
+ex:toolGroup dcterms:source ex:onetTest . ex:toolA dcterms:source ex:onetTest . ex:toolB dcterms:source ex:onetTest .

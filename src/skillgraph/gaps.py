@@ -12,7 +12,8 @@ A required skill counts as covered in one of two ways:
                 the reasoner: sg:broaderSkill is transitive, so chains of any
                 length count.
 Everything else is a gap: "not shown in the profile", the closed-world
-reading from Phase 3.
+reading from Phase 3. Held skills show the person's proficiency level
+(Phase 11), so "held at Novice" reads differently from "held at Expert".
 """
 
 from __future__ import annotations
@@ -70,8 +71,8 @@ def gap(store: Store, person: str, occupation: str) -> list[dict]:
     return select(
         store,
         f"""
-        SELECT ?skill ?label ?kind
-               (SAMPLE(?held) AS ?direct) (GROUP_CONCAT(DISTINCT ?viaLabel; separator=", ") AS ?via)
+        SELECT ?skill ?label ?kind (SAMPLE(?held) AS ?direct) (SAMPLE(?level) AS ?proficiency)
+               (GROUP_CONCAT(DISTINCT ?viaLabel; separator=", ") AS ?via)
         WHERE {{
           {{ <{occupation}> sg:requiresSkill ?skill BIND("essential" AS ?kind) }}
           UNION
@@ -79,6 +80,8 @@ def gap(store: Store, person: str, occupation: str) -> list[dict]:
              FILTER NOT EXISTS {{ <{occupation}> sg:requiresSkill ?skill }} }}
           ?skill rdfs:label ?label .
           OPTIONAL {{ <{person}> sg:hasSkill ?skill BIND(true AS ?held) }}
+          OPTIONAL {{ <{person}> sg:hasSkillAssertion ?a . ?a sg:assertedSkill ?skill ;
+                                 sg:proficiency/rdfs:label ?level }}
           OPTIONAL {{ <{person}> sg:hasSkill ?narrower .
                      ?narrower sg:broaderSkill ?skill ; rdfs:label ?viaLabel }}
         }}
@@ -194,7 +197,8 @@ def _print_gap(rows: list[dict]) -> None:
             if kind == "optional" and status(r) == "missing":
                 continue
             via = f"  (via {r['via']})" if status(r) == "via narrower" else ""
-            print(f"  {status(r):13} {r['label']}{via}")
+            level = f"  [{r['proficiency']}]" if r.get("proficiency") else ""
+            print(f"  {status(r):13} {r['label']}{via}{level}")
         if kind == "essential":
             continue
         print(f"  ... and {counts['missing']} optional skills not shown in the profile")
