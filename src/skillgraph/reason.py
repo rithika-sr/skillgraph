@@ -93,7 +93,9 @@ SELECT DISTINCT ?x ?c1 ?c2 WHERE {
 
 
 def load(paths: list[Path], store: Store | None = None) -> Store:
-    store = store or Store()
+    """Bulk-load Turtle or N-Triples files (by extension) into store, or a new Store; return it."""
+    if store is None:  # not `store or Store()`: an empty Store is falsy
+        store = Store()
     for path in paths:
         fmt = RdfFormat.N_TRIPLES if path.suffix == ".nt" else RdfFormat.TURTLE
         store.bulk_load(path=str(path), format=fmt)
@@ -101,6 +103,7 @@ def load(paths: list[Path], store: Store | None = None) -> Store:
 
 
 def transitive_properties(store: Store) -> list[str]:
+    """IRIs of the properties declared owl:TransitiveProperty in the store."""
     q = PREFIXES + "SELECT ?p WHERE { ?p a owl:TransitiveProperty }"
     return [row["p"].value for row in store.query(q)]
 

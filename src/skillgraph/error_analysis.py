@@ -22,6 +22,7 @@ from .skill_index import SkillIndex, load_skills, load_split
 
 
 def main() -> None:
+    """Classify the reranker's missed and wrong skills on a split; write data/build/errors_<split>.json."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", default="test", choices=["validation", "test"])
     ap.add_argument("--model", default="qwen2.5:7b")

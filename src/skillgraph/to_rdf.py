@@ -45,10 +45,12 @@ def slug(text: str) -> str:
 
 
 def onet_occupation(code: str) -> URIRef:
+    """IRI of an O*NET occupation from its O*NET-SOC code."""
     return URIRef(ONET_OCC + code)
 
 
 def onet_element(element_id: str) -> URIRef:
+    """IRI of an O*NET skill from its element ID."""
     return URIRef(ONET_ELEMENT + element_id)
 
 
@@ -67,6 +69,10 @@ def _label(g: Graph, node, text: str) -> None:
 
 
 def add_esco(g: Graph, data: dict) -> None:
+    """Add the ESCO slice to g: ISCO groups, occupations, skills and skill groups.
+
+    Links to groups, occupations or skills outside the slice are left out.
+    """
     for uri, grp in data["isco_groups"].items():
         node = URIRef(uri)
         _new(g, node, SG.IscoGroup, ESCO_DS)
@@ -127,11 +133,13 @@ def add_esco(g: Graph, data: dict) -> None:
 
 
 def read_tsv(path: Path) -> list[dict]:
+    """Rows of a tab-separated O*NET file as dicts."""
     with open(path, encoding="utf-8", newline="") as f:
         return list(csv.DictReader(f, delimiter="\t"))
 
 
 def add_onet_occupations(g: Graph, rows: list[dict]) -> None:
+    """Add each O*NET occupation with its title, code and description."""
     for r in rows:
         node = onet_occupation(r["O*NET-SOC Code"])
         _new(g, node, SG.OnetOccupation, ONET_DS)
@@ -172,6 +180,11 @@ def add_onet_ratings(g: Graph, rows: list[dict], group_label: str) -> Counter:
 
 
 def add_onet_software(g: Graph, rows: list[dict]) -> Counter:
+    """Add O*NET software, its categories, and in-demand or used-by links from occupations.
+
+    Raises ValueError if two different software names slugify to the same identifier.
+    Returns counts of in-demand and plain usage links.
+    """
     stats: Counter = Counter()
     names: dict[str, str] = {}
     for r in rows:
@@ -269,6 +282,7 @@ def add_sources(g: Graph, crosswalk: Counter) -> None:
 
 
 def build(raw: Path = RAW) -> tuple[Graph, dict]:
+    """Convert the raw ESCO slice, O*NET files and crosswalk to one graph; return it with counts."""
     g = Graph()
     g.bind("sg", SG)
     g.bind("sgr", SGR)
@@ -300,6 +314,7 @@ def build(raw: Path = RAW) -> tuple[Graph, dict]:
 
 
 def main() -> None:
+    """Convert the raw data and write data/build/real.nt and real_stats.json."""
     g, stats = build()
     BUILD.mkdir(parents=True, exist_ok=True)
     g.serialize(BUILD / "real.nt", format="nt", encoding="utf-8")

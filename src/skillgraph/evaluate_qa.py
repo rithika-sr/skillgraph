@@ -30,10 +30,16 @@ QUESTIONS = ROOT / "data" / "questions" / "questions.yaml"
 
 
 def load_questions(split: str, path: Path = QUESTIONS) -> list[dict]:
+    """The questions of one split (dev or test) from the YAML question set."""
     return [q for q in yaml.safe_load(path.read_text()) if q["split"] == split]
 
 
 def norm_value(v) -> str:
+    """Normalise an answer value for comparison.
+
+    Booleans and yes/no become "true"/"false"; numbers (and numeric text) become
+    integers or 2-decimal strings; other text goes through skill_index.norm.
+    """
     if isinstance(v, bool):
         return str(v).lower()
     if isinstance(v, (int, float)):
@@ -48,11 +54,13 @@ def norm_value(v) -> str:
 
 
 def answer_set(values, labels: dict[str, str] | None = None) -> set[str]:
+    """Normalised set of values, replacing IRIs with labels where known and dropping None."""
     labels = labels or {}
     return {norm_value(labels.get(v, v) if isinstance(v, str) else v) for v in values if v is not None}
 
 
 def f1(pred: set[str], gold: set[str]) -> float:
+    """Set-overlap F1 of pred against gold (0.0 when they share nothing)."""
     tp = len(pred & gold)
     if not tp:
         return 0.0
@@ -74,6 +82,7 @@ def best_column(result: dict, gold: set[str]) -> tuple[float, set[str]]:
 
 
 def summarise(records: list[dict]) -> dict:
+    """Accuracy, mean F1 and accuracy per question kind for a list of scored records."""
     out = {"questions": len(records)}
     out["accuracy"] = round(sum(r["exact"] for r in records) / len(records), 3)
     out["F1"] = round(sum(r["f1"] for r in records) / len(records), 3)
@@ -85,6 +94,7 @@ def summarise(records: list[dict]) -> dict:
 
 
 def main() -> None:
+    """Score NL-to-SPARQL variants and plain RAG on a split; write the results to data/build/qa_*.json."""
     from .extraction import Ollama
     from .nl2sparql import NL2SPARQL, EntityIndex, SafeExecutor, schema_summary, with_prefixes
     from .pipeline import open_store

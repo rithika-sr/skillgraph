@@ -7,7 +7,25 @@ name = "skillgraph"
 version = "0.2.0"
 description = "A knowledge graph of skills, roles and courses, on hand-written data and on ESCO + O*NET"
 requires-python = ">=3.9"
-license = {text = "MIT"}
+readme = "README.md"
+authors = [{name = "Rithika Sankar Rajeswari"}]
+dependencies = [
+    "rdflib>=7.0",
+    "owlrl>=7.0",
+    "pyshacl>=0.26",
+    "pyoxigraph>=0.4",
+    "numpy>=1.24",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Skill extraction and the RAG baseline embed text; this pulls in PyTorch.
+embeddings = ["sentence-transformers>=3.0"]
+dev = ["pytest>=8.0", "ruff>=0.6"]
+
+[project.urls]
+Homepage = "https://github.com/rithika-sr/skillgraph"
+Ontology = "https://rithika-sr.github.io/skillgraph/ontology/"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -22,11 +40,12 @@ line-length = 110
 src = ["src"]
 
 [tool.ruff.lint]
-select = ["E", "F", "I", "B", "UP"]
+# D100-D104: every public module, class, method and function has a docstring.
+select = ["E", "F", "I", "B", "UP", "D100", "D101", "D102", "D103", "D104"]
 ignore = ["UP006", "UP035"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/*" = ["E501"]  # test data written as one-line Turtle
+"tests/*" = ["E501", "D"]  # test data written as one-line Turtle; test names say what they check
 "src/skillgraph/extraction.py" = ["E501"]  # prompts: rewrapping them would change the cached LLM answers
 "src/skillgraph/nl2sparql.py" = ["E501"]  # prompts and example queries
 "src/skillgraph/rag_baseline.py" = ["E501"]  # document templates and the prompt

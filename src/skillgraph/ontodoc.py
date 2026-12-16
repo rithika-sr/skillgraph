@@ -73,6 +73,7 @@ table { border-collapse: collapse; width: 100%; } td, th { text-align:left; padd
 
 
 def short(term) -> str:
+    """Prefixed name for a term (sg:, rdfs:, owl:, ...) or its full IRI if no prefix fits."""
     s = str(term)
     for ns, p in PREFIXES.items():
         if s.startswith(ns):
@@ -81,6 +82,7 @@ def short(term) -> str:
 
 
 def link(term) -> str:
+    """HTML link for a term: to its anchor on the page for sg: terms, else to its IRI."""
     if isinstance(term, BNode):
         return "<em>(class expression)</em>"
     s = str(term)
@@ -90,11 +92,13 @@ def link(term) -> str:
 
 
 def text(g: Graph, term, prop) -> str:
+    """HTML-escaped value of prop on term, or an empty string."""
     v = g.value(term, prop)
     return html.escape(str(v)) if v is not None else ""
 
 
 def term_card(g: Graph, term: URIRef, rows: list[tuple[str, str]]) -> str:
+    """HTML entry for one sg: term: label, name, comment and the non-empty rows, anchored by its name."""
     name = str(term)[len(SG) :]
     comment = text(g, term, RDFS.comment) or text(g, term, SKOS.definition)
     dl = "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in rows if v)
@@ -107,10 +111,12 @@ def term_card(g: Graph, term: URIRef, rows: list[tuple[str, str]]) -> str:
 
 
 def links(terms) -> str:
+    """Comma-separated HTML links for terms, sorted by IRI."""
     return ", ".join(link(t) for t in sorted(terms, key=str))
 
 
 def class_rows(g: Graph, c) -> list[tuple[str, str]]:
+    """Rows for a class entry: superclasses, subclasses, disjoint classes, definitions and properties."""
     disjoint = set(g.objects(c, OWL.disjointWith)) | set(g.subjects(OWL.disjointWith, c))
     for node in g.subjects(RDF.type, OWL.AllDisjointClasses):
         members = list(Collection(g, g.value(node, OWL.members)))
@@ -133,6 +139,7 @@ def class_rows(g: Graph, c) -> list[tuple[str, str]]:
 
 
 def property_rows(g: Graph, p) -> list[tuple[str, str]]:
+    """Rows for a property entry: domain, range, super-property, inverse, characteristics and chains."""
     kinds = {OWL.TransitiveProperty: "transitive", OWL.FunctionalProperty: "functional"}
     traits = [name for kind, name in kinds.items() if (p, RDF.type, kind) in g]
     rows = [
@@ -148,6 +155,8 @@ def property_rows(g: Graph, p) -> list[tuple[str, str]]:
 
 
 def render(g: Graph, cqs: list[dict]) -> str:
+    """The full ontology reference page as HTML: ontologies, terms, competency questions and reused terms."""
+
     def own(kind):
         return sorted((t for t in g.subjects(RDF.type, kind) if str(t).startswith(SG)), key=str)
 
@@ -230,6 +239,7 @@ def render(g: Graph, cqs: list[dict]) -> str:
 
 
 def redirect(target: str) -> str:
+    """A minimal HTML page that redirects to target."""
     return (
         f"<!DOCTYPE html><meta charset='utf-8'><title>SkillGraph</title>"
         f"<meta http-equiv='refresh' content='0; url={target}'><a href='{target}'>{target}</a>"
@@ -237,6 +247,7 @@ def redirect(target: str) -> str:
 
 
 def main() -> None:
+    """Write the ontology page and Turtle files to docs/ontology/ (current and versioned), docs/shapes/."""
     g = Graph().parse(ONTOLOGY).parse(REAL_ONTOLOGY)
     cqs = yaml.safe_load(FILES["competency_questions.yaml"].read_text())
     version = str(g.value(URIRef(SG.rstrip("#")), OWL.versionInfo))

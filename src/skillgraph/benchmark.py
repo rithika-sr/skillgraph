@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import resource
+import sys
 import time
 from pathlib import Path
 
@@ -30,6 +31,7 @@ REAL = [REAL_ONTOLOGY, BUILD / "real.nt"]
 
 
 def schema_terms(g: Graph) -> tuple[set, set]:
+    """The IRIs declared in g as OWL classes, and as object, datatype or annotation properties."""
     classes = set(g.subjects(RDF.type, OWL.Class))
     props = {
         p
@@ -40,6 +42,12 @@ def schema_terms(g: Graph) -> tuple[set, set]:
 
 
 def facts(triples, classes: set, props: set) -> set[tuple[str, str, str]]:
+    """Reduce triples to the facts both reasoners are compared on.
+
+    Keeps SkillGraph class memberships and SkillGraph property links between
+    IRIs, skipping triples whose subject is itself a class or property.
+    Returns them as (subject, predicate, object) string tuples.
+    """
     out = set()
     for s, p, o in triples:
         if not isinstance(s, URIRef) or s in classes or s in props:
@@ -52,6 +60,7 @@ def facts(triples, classes: set, props: set) -> set[tuple[str, str, str]]:
 
 
 def store_triples(store):
+    """Yield the quads of an Oxigraph store as rdflib terms; non-IRI subjects and objects become None."""
     for q in store:
         o = q.object
         yield (
@@ -62,6 +71,11 @@ def store_triples(store):
 
 
 def compare(files: list[Path]) -> dict:
+    """Reason over files with owlrl and with the SPARQL rules, and compare the facts.
+
+    Returns triple counts and timings for both, the facts only one side derived
+    (first 20 each), whether the fact sets are identical, and the process's peak memory.
+    """
     g = Graph()
     for f in files:
         g.parse(f, format="nt" if f.suffix == ".nt" else "turtle")
@@ -84,11 +98,15 @@ def compare(files: list[Path]) -> dict:
         "only_owlrl": sorted(a - b)[:20],
         "only_rules": sorted(b - a)[:20],
         "identical": a == b,
-        "peak_memory_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1e6),
+        # ru_maxrss is in bytes on macOS and in kilobytes on Linux.
+        "peak_memory_mb": round(
+            resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1e6 if sys.platform == "darwin" else 1e3)
+        ),
     }
 
 
 def main() -> None:
+    """Run the comparison (plus the real graph with --real); write data/build/benchmark.json and print it."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--real", action="store_true", help="also compare on the real graph")
     args = ap.parse_args()

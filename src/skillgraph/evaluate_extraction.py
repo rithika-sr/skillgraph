@@ -25,10 +25,12 @@ from .skill_index import Example, SkillIndex, load_skills, load_split
 
 
 def rp_at_k(ranked: list[str], gold: set[str], k: int) -> float:
+    """R-precision at k: gold skills in the top k divided by min(k, number of gold skills)."""
     return len(set(ranked[:k]) & gold) / min(k, len(gold))
 
 
 def reciprocal_rank(ranked: list[str], gold: set[str]) -> float:
+    """1 / rank of the first gold skill in ranked, or 0.0 if none appears."""
     for n, label in enumerate(ranked, 1):
         if label in gold:
             return 1.0 / n
@@ -36,6 +38,7 @@ def reciprocal_rank(ranked: list[str], gold: set[str]) -> float:
 
 
 def score_rankings(examples: list[Example], rankings: list[list[str]]) -> dict:
+    """Average RP@1, RP@5, RP@10 and MRR of one ranking per example."""
     n = len(examples)
     return {
         "sentences": n,
@@ -47,6 +50,7 @@ def score_rankings(examples: list[Example], rankings: list[list[str]]) -> dict:
 
 
 def score_sets(examples: list[Example], chosen: list[list[str]]) -> dict:
+    """Micro precision, recall and F1 of the chosen skill sets against gold, with the counts."""
     tp = sum(len(set(c) & e.gold) for e, c in zip(examples, chosen))
     predicted = sum(len(set(c)) for c in chosen)
     gold = sum(len(e.gold) for e in examples)
@@ -66,6 +70,7 @@ def _round(d: dict) -> dict:
 
 
 def main() -> None:
+    """Score embedding (and with --llm, extract and rerank) methods; write build/extraction_<split>.json."""
     from . import extraction
 
     ap = argparse.ArgumentParser()

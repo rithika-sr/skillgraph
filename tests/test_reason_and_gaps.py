@@ -127,3 +127,11 @@ def test_shapes_accept_fixture():
 )
 def test_shapes_reject_bad_data(bad):
     assert not _validate("@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . " + bad)
+
+
+def test_load_fills_an_empty_store_that_is_passed_in():
+    from pyoxigraph import Store
+
+    store = Store()
+    returned = reason.load([ROOT / "ontology" / "skillgraph.owl.ttl"], store)
+    assert returned is store and len(store) > 0
